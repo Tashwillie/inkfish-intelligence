@@ -1,0 +1,82 @@
+<!doctype html><html lang="en-GB"><head><meta charset="utf-8"></head><body style="margin:0"><style>
+body{margin:0}
+.pg *{box-sizing:border-box}
+.pg{position:relative;display:flex;width:100%;background:#EDF3F5;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:#16323A;font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+.pg a{color:#00353F}.pg a:hover{color:#9A4B00}
+.side{flex:none;width:248px;background:#00353F}
+.col{flex:1;min-width:0;display:flex;flex-direction:column}
+.main{padding:24px 28px 110px;display:flex;flex-direction:column;gap:18px}
+.hd{display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px}
+.eye{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#9A4B00}
+.eye:before{content:"";width:18px;height:2px;background:#F79520}
+.h1{margin:4px 0 0;font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-.025em}
+.h2{margin:0;font-size:15px;line-height:1.3;font-weight:700;letter-spacing:-.005em}
+.sub{margin:6px 0 0;color:#5A6A72;font-size:14px}
+.mu{color:#5A6A72;font-size:12.5px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 16px;border:1px solid #C6D6DA;background:#fff;color:#16323A;font:inherit;font-size:13.5px;font-weight:600;text-decoration:none;border-radius:2px;white-space:nowrap}
+.btn.p{background:#F79520;border-color:#F79520;color:#16323A;font-weight:700}
+.btn.d{background:#00353F;border-color:#00353F;color:#fff}
+.btn.s{min-height:32px;padding:0 12px;font-size:12.5px}
+.tabs{display:flex;flex-wrap:wrap;gap:24px;border-bottom:1px solid #C6D6DA}
+.tab{padding:10px 0;font-size:13.5px;font-weight:600;color:#5A6A72;border-bottom:2px solid transparent;margin-bottom:-1px;text-decoration:none}
+.tab.on{color:#16323A;border-color:#F79520}
+.kp{display:grid;background:#fff;border:1px solid #C6D6DA;border-radius:2px}
+.kc{overflow:hidden;padding:14px 16px;border-right:1px solid #E6EFF3;display:flex;flex-direction:column;gap:4px;min-width:0}
+.kc:last-child{border-right:0}
+.kl{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#5A6A72}
+.kv{white-space:nowrap;font-size:26px;line-height:1.1;font-weight:700;letter-spacing:-.02em}
+.kd{font-size:12px;font-weight:600;display:flex;align-items:center;gap:6px}
+.pn{background:#fff;border:1px solid #C6D6DA;border-radius:2px;display:flex;flex-direction:column;min-width:0}
+.ph{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid #E6EFF3}
+.pb{padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.pn.dk{background:#00353F;border-color:#00353F;color:#F2F7F8}.pn.dk .ph{border-color:#0F4A56}.pn.dk .mu,.pn.dk .sub{color:#A9C2C8}.pn.dk a{color:#fff}
+.g{display:grid;gap:18px;align-items:start}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:2px 8px;font-size:11.5px;font-weight:700;border-radius:2px;white-space:nowrap}
+.chip:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.c-g{background:#E3F1EA;color:#17603F}.c-a{background:#FDEBD3;color:#8A4A06}.c-r{background:#FBE4E1;color:#9F1C14}.c-n{background:#E6EFF3;color:#3E5A61}.c-o{background:#fff;color:#9A4B00;border:1px dashed #F79520}.c-t{background:#00353F;color:#fff}
+.tw{overflow-x:auto}
+table.t{width:100%;border-collapse:collapse;font-size:13.5px}
+.t th{text-align:left;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#5A6A72;padding:9px 12px;border-bottom:1px solid #C6D6DA;background:#F6F9FA;white-space:nowrap}
+.t th:first-child,.t td:first-child{padding-left:18px}
+.t td:first-child{white-space:nowrap}
+.t td b{white-space:nowrap}
+.t td{padding:10px 12px;border-bottom:1px solid #E6EFF3;vertical-align:middle}
+.t tr:last-child td{border-bottom:0}
+.bar{height:6px;background:#E6EFF3;min-width:70px;flex:1}.bar>i{display:block;height:6px;background:#00353F}
+.li{display:flex;align-items:center;gap:12px;padding:11px 18px;border-bottom:1px solid #E6EFF3}.li:last-child{border-bottom:0}
+.pn.dk .li{border-color:#0F4A56}
+.ai{border:1.5px dashed #F79520;background:#FFFBF5;border-radius:2px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.ait{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#9A4B00}
+.cite{display:inline-flex;font-size:11.5px;font-weight:600;padding:1px 7px;background:#E6EFF3;color:#16323A;text-decoration:none;border-radius:2px}
+.f{width:100%;min-height:40px;padding:8px 12px;border:1px solid #A9C2C8;background:#fff;font:inherit;font-size:14px;color:#16323A;border-radius:2px}
+.lb{display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:700;color:#16323A}
+.fl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sel{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 12px;border:1px solid #C6D6DA;background:#fff;font-size:13px;font-weight:600;border-radius:2px}
+.av{width:28px;height:28px;border-radius:50%;background:#C6D6DA;color:#00353F;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.dock{position:absolute;right:20px;bottom:20px;z-index:5}
+.ph-img{background-size:cover;background-position:center}
+/* ---- liquid glass layer ---- */
+.pg{background:radial-gradient(900px 620px at 8% 0%,rgba(247,149,32,.22),transparent 62%),radial-gradient(1000px 760px at 100% 8%,rgba(0,53,63,.26),transparent 60%),radial-gradient(900px 700px at 0% 55%,rgba(124,155,163,.30),transparent 60%),radial-gradient(1000px 800px at 100% 70%,rgba(247,149,32,.14),transparent 60%),radial-gradient(1100px 800px at 45% 100%,rgba(0,53,63,.20),transparent 60%),linear-gradient(160deg,#EAF2F5,#D9E6EB)}
+.side{background:transparent;width:264px;padding:12px 0 12px 12px}
+.pn,.kp{background:linear-gradient(135deg,rgba(255,255,255,.72),rgba(255,255,255,.46));border:1px solid rgba(255,255,255,.8);border-radius:22px;box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 -1px 0 rgba(255,255,255,.25) inset,0 18px 44px rgba(0,53,63,.12);-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);overflow:hidden}
+.pn.dk{background:linear-gradient(135deg,rgba(0,53,63,.88),rgba(0,37,44,.78));border-color:rgba(255,255,255,.22);box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 18px 44px rgba(0,53,63,.28)}
+.ph{border-bottom:1px solid rgba(0,53,63,.10)}
+.kc{border-right:1px solid rgba(0,53,63,.10)}
+.li{border-bottom:1px solid rgba(0,53,63,.08)}
+.t th{background:rgba(255,255,255,.38);border-bottom:1px solid rgba(0,53,63,.14)}
+.t td{border-bottom:1px solid rgba(0,53,63,.08)}
+.btn{border-radius:999px;background:rgba(255,255,255,.62);border:1px solid rgba(255,255,255,.9);box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 6px 16px rgba(0,53,63,.10);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.btn.p{background:linear-gradient(180deg,#FFA63D,#F79520);border-color:rgba(255,255,255,.55);box-shadow:0 1px 0 rgba(255,255,255,.55) inset,0 8px 20px rgba(247,149,32,.35)}
+.btn.d{background:linear-gradient(180deg,rgba(0,74,88,.95),rgba(0,53,63,.95));border-color:rgba(255,255,255,.25);color:#fff;box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 8px 20px rgba(0,53,63,.30)}
+.chip,.cite{border-radius:999px}
+.sel{border-radius:999px;background:rgba(255,255,255,.58);border:1px solid rgba(255,255,255,.9);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.f{border-radius:14px;background:rgba(255,255,255,.66);border:1px solid rgba(0,53,63,.22)}
+.ai{border-radius:18px;background:linear-gradient(135deg,rgba(255,250,242,.86),rgba(255,244,228,.62));-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.bar,.bar>i{border-radius:999px}
+.tabs{border-bottom:1px solid rgba(0,53,63,.16)}
+.ph-img{border-radius:16px}
+.pn>.ph-img:first-child{border-radius:0}
+.note{border-radius:14px}
+@media (prefers-reduced-transparency:reduce){.pn,.kp,.btn,.sel,.ai{-webkit-backdrop-filter:none;backdrop-filter:none;background:#fff}.pn.dk{background:#00353F}}
+@media (max-width:900px){.g{grid-template-columns:minmax(0,1fr)!important}.kp{grid-template-columns:repeat(2,minmax(0,1fr))!important}.side{display:none}}
+</style><div class="pg" id="root" style="display:block;background:transparent;padding:0"><div style="width:384px"><div style="font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;color:#16323A;display:flex;justify-content:flex-end;align-items:flex-end"><section aria-label="Inkfish AI assistant" style="width:384px;max-width:100%;height:580px;box-sizing:border-box;display:flex;flex-direction:column;background:linear-gradient(135deg,rgba(255,255,255,.80),rgba(255,255,255,.56));border:1px solid rgba(255,255,255,.85);box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 30px 70px rgba(0,53,63,.32);overflow:hidden;border-radius:26px;-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%)"><div style="display:flex;align-items:center;gap:10px;padding:12px 12px 12px 14px;background:linear-gradient(135deg,rgba(0,62,74,.94),rgba(0,37,44,.88));color:#fff"><img src="../assets/mark-orange.png" alt="" style="height:28px;width:auto"><div style="flex:1;min-width:0"><div style="font-weight:700;font-size:14.5px">Inkfish AI</div><div style="font-size:11.5px;color:#A9C2C8">Sees only what you can see · UK only</div></div><a href="../screens/AskAI.html" aria-label="Open full AI workspace" style="width:32px;height:32px;border:1px solid rgba(255,255,255,.25);border-radius:50%;background:rgba(255,255,255,.10);display:flex;align-items:center;justify-content:center;color:#fff"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"></path></svg></a><button type="button" aria-label="Minimise Inkfish AI" style="width:32px;height:32px;border:1px solid rgba(255,255,255,.25);border-radius:50%;background:rgba(255,255,255,.10);display:flex;align-items:center;justify-content:center;color:#fff"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path></svg></button></div><div style="flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:transparent;font-size:13.5px;line-height:1.45"><span style="align-self:flex-start;display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:#3E5A61;background:rgba(255,255,255,.6);border-radius:999px;padding:3px 10px"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11zM12 8a2 2 0 1 0 0 4 2 2 0 0 0 0-4"></path></svg><span data-n="context">Context: Compass House</span></span><div style="background:rgba(255,255,255,.66);border:1px solid rgba(255,255,255,.9);border-radius:16px 16px 16px 5px;padding:10px 12px">Hi. I can summarise, draft and find records. Every answer links to its sources, and nothing is saved until a person approves it.</div><div style="display:flex;flex-direction:column;gap:6px"><button type="button" style="text-align:left;min-height:36px;padding:6px 12px;border-radius:14px;border:1px solid #F79520;background:rgba(255,255,255,.7);font:inherit;font-size:12.5px;font-weight:700;color:#16323A"><span data-n="q1">What needs my attention today?</span></button><button type="button" style="text-align:left;min-height:36px;padding:6px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.9);background:rgba(255,255,255,.55);font:inherit;font-size:12.5px;font-weight:600;color:#16323A"><span data-n="q2">Summarise the last shift</span></button><button type="button" style="text-align:left;min-height:36px;padding:6px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.9);background:rgba(255,255,255,.55);font:inherit;font-size:12.5px;font-weight:600;color:#16323A"><span data-n="q3">Draft my Reg 45 section for QS2</span></button></div><div style="align-self:flex-end;max-width:85%;background:linear-gradient(135deg,rgba(0,74,88,.95),rgba(0,53,63,.92));border-radius:16px 16px 5px 16px;color:#fff;padding:8px 12px"><span data-n="ask">What needs my attention today?</span></div><div style="background:rgba(255,250,242,.8);border:1.5px dashed #F79520;border-radius:16px 16px 16px 5px;padding:10px 12px;display:flex;flex-direction:column;gap:8px"><span style="font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#9A4B00">Draft · needs your review</span><span data-n="answer">Two items need you today.</span><span style="display:flex;flex-wrap:wrap;gap:5px"><a href="#" style="font-size:11.5px;font-weight:600;padding:1px 9px;border-radius:999px;background:rgba(0,53,63,.08);text-decoration:none;color:#16323A">Daily log 16:40</a><a href="#" style="font-size:11.5px;font-weight:600;padding:1px 9px;border-radius:999px;background:rgba(0,53,63,.08);text-decoration:none;color:#16323A">Incident INC-0142</a><a href="#" style="font-size:11.5px;font-weight:600;padding:1px 9px;border-radius:999px;background:rgba(0,53,63,.08);text-decoration:none;color:#16323A">Rule QS2.3</a></span><span style="display:flex;gap:6px"><button type="button" style="height:30px;padding:0 14px;border-radius:999px;border:0;background:linear-gradient(180deg,#FFA63D,#F79520);font:inherit;font-size:12px;font-weight:700;color:#16323A">Use draft</button><button type="button" style="height:30px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.9);background:rgba(255,255,255,.6);font:inherit;font-size:12px;font-weight:600;color:#16323A">Edit</button><button type="button" style="height:30px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.9);background:rgba(255,255,255,.6);font:inherit;font-size:12px;font-weight:600;color:#16323A">Discard</button></span></div></div><div style="padding:10px;border-top:1px solid rgba(0,53,63,.10);background:rgba(255,255,255,.35);display:flex;flex-direction:column;gap:6px"><div style="display:flex;align-items:center;gap:6px;border:1px solid rgba(0,53,63,.18);border-radius:999px;background:rgba(255,255,255,.7);padding:4px 4px 4px 14px"><label style="flex:1;min-width:0"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Message Inkfish AI</span><input type="text" placeholder="Ask, dictate or draft" style="width:100%;border:0;outline:0;font:inherit;font-size:13.5px;color:#16323A;background:transparent"></label><button type="button" aria-label="Dictate" style="width:36px;height:36px;border-radius:50%;border:1px solid rgba(0,53,63,.14);background:rgba(255,255,255,.7);display:flex;align-items:center;justify-content:center;color:#16323A"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6v10H9zM5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></button><button type="button" aria-label="Send" style="width:36px;height:36px;border-radius:50%;border:0;background:linear-gradient(180deg,#FFA63D,#F79520);display:flex;align-items:center;justify-content:center;color:#16323A"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button></div><div style="font-size:11px;color:#5A6A72;text-align:center">AI drafts. People decide. Every answer cites its records.</div></div></section></div></div></div></body></html>

@@ -1,0 +1,26 @@
+---
+description: Front-end and design system rules (Flat Glass)
+globs: apps/web/**
+alwaysApply: false
+---
+Source: `docs/27-design-spec.md`, `design/tokens/tokens.css`, `design/SCREENS.md`.
+
+Before building or changing a screen:
+1. Find it in `design/SCREENS.md` (ID, route, users, release, notes).
+2. Open `design/screens/<File>.html` and `design/screenshots/<File>.jpg`. For states, also check `States`, `OfflineSync` and `AIStates`.
+3. Build from the shared components. Match layout, hierarchy, wording and states.
+
+Rules:
+- Colours, type sizes, spacing, radii, shadows and glass fills come from `tokens.css` variables (or the Tailwind theme mapped to them). No raw hex, no new shadows, no gradients on controls.
+- Flat: 2px radius on everything; circles only for avatars, top-bar icon buttons and status dots. No pills.
+- Glass: cards, key-figure strips, top bar, filters, inputs, AI blocks and the AI pop-up use the glass tokens with backdrop blur. Keep the `prefers-reduced-transparency` and no-backdrop-filter fallbacks.
+- One orange primary action per page. Orange is never text on a light surface; use `--ink-orange-text`.
+- Status is always a dot plus a word, never colour alone. Charts and gauges print their value as text.
+- AI output always renders in the AI draft block (dashed orange border, sources, Approve/Edit/Reject). Never style AI text like a signed record.
+- App shell on every signed-in page: SideNav (provider, platform or commissioner mode), TopBar, main, AiDock bottom right. Page bottom padding 110px so the dock never covers an action.
+- The reference HTML uses short class names and inline styles for speed. Do not copy them. Build typed React components: SideNav, TopBar, AiDock, PageHeader, Tabs, Card, KeyFigures, StatusChip, DataTable, ListRow, Filter, Field, ProgressBar, BarChart, LineChart, Gauge, AiDraft, SourceChip, PhotoHeader, Notice, EmptyState.
+- Sample names, numbers and dates in the designs are invented. Never hard-code them; pages render from the API with loading, empty, error and offline states.
+- Responsive: 1280+ as drawn; 901 to 1279 two-column grids; 900 and below single column with the nav behind a menu. 44px touch targets on tablet and phone.
+- Accessibility: WCAG 2.2 AA. Semantic HTML first, visible focus ring, labels on every control, keyboard path for every action, axe clean.
+- Server components by default; client components only for interaction, offline drafts and the dock. Data access goes through the typed API client generated from OpenAPI, never direct to the database.
+- Offline drafts live in IndexedDB for up to 12 hours with a visible sync status (FR-REC-4). Never store signed records or other children's data on the device.

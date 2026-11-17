@@ -1,0 +1,107 @@
+# 09 · API and MCP Server Specification
+
+**Status:** Draft v0.1 · **Date:** 30 October 2026 · **Sources:** 00a §8, 00b §6, 00c §8
+The OpenAPI 3.1 file generated from the NestJS code is the binding contract. This document defines conventions, resources and the MCP tool set.
+
+## Part A · Public REST API
+
+### A1 Conventions
+
+| Item | Rule |
+|---|---|
+| Base URL | `https://api.<tenant-domain>/v1` ⚠ final domain TBC |
+| Versioning | Path (`/v1`); breaking changes only in a new version; 6 months' deprecation notice |
+| Auth | OAuth 2.0 client credentials for systems; OAuth 2.0 authorisation code + PKCE for user-delegated apps |
+| Scopes | Per data type and action, e.g. `records:read`, `records:write`, `staff:read`, `training:read`, `training:write`, `compliance:read`, `evidence:read` |
+| Tenancy | Token bound to one tenant; RLS applies |
+| Format | JSON; ISO 8601 UTC timestamps; UUIDs |
+| Pagination | Cursor (`?cursor=&limit=`, max 200) |
+| Filtering | `?home_id=&child_id=&type=&from=&to=` |
+| Idempotency | `Idempotency-Key` header on POST |
+| Rate limits | Per tenant and client; `429` with `Retry-After` |
+| Errors | RFC 9457 problem+json: `type`, `title`, `status`, `detail`, `instance` |
+| Audit | Every call logged with client ID and scopes |
+
+### A2 Resources (MVP)
+
+| Resource | Endpoints | Scope | Notes |
+|---|---|---|---|
+| Homes | `GET /homes`, `GET /homes/{id}` | `homes:read` | |
+| Children | `GET /children`, `GET /children/{id}` | `children:read` | Pseudonymous ID by default; identifiers need `children:identifiers` |
+| Records | `GET /records`, `GET /records/{id}`, `POST /records` (creates **draft**), `GET /records/{id}/versions` | `records:read` / `records:write` | API cannot sign records; signing happens in the app |
+| Chronology | `GET /children/{id}/chronology?from=&to=` | `records:read` | |
+| Staff | `GET /staff`, `POST /staff/import` (CSV) | `staff:read` / `staff:write` | |
+| Training | `GET /training/matrix`, `GET /courses`, `POST /assignments`, `POST /completions` (external training) | `training:*` | |
+| Compliance | `GET /compliance/status?scope=home|child&id=`, `GET /actions` | `compliance:read` | Includes rule, regulation ref and evidence IDs |
+| Evidence packs | `GET /evidence-packs`, `GET /evidence-packs/{id}` | `evidence:read` | Approved packs only |
+| Imports | `POST /imports` (CSV), `GET /imports/{id}` (validation report) | `imports:write` | Nothing written until validation passes and is confirmed |
+| Webhooks | `GET/POST/DELETE /webhooks` | `webhooks:manage` | Tenant Admin |
+
+### A3 Webhooks
+
+- Delivered from the transactional outbox; at-least-once; consumers must de-duplicate on `event_id`.
+- Headers: `X-Inkfish-Event`, `X-Inkfish-Event-Id`, `X-Inkfish-Timestamp`, `X-Inkfish-Signature` (HMAC-SHA256 of `timestamp.body` with the subscription secret).
+- Retries with exponential backoff for 24 hours; then marked failed; replay from delivery log (R2).
+- Payloads carry IDs and minimal metadata, not full child records; consumers fetch details via the API with their scopes.
+
+| Event | Fires when |
+|---|---|
+| `record.signed` | A record is signed |
+| `incident.created` | An incident record is submitted |
+| `rule.status_changed` | A RAG status changes for a home, child or standard |
+| `evidence_pack.approved` | RM approves an evidence pack |
+| `staff.training_expiring` | Training expires within the configured window |
+
+## Part B · MCP Server
+
+### B1 Design
+
+| Aspect | Design |
+|---|---|
+| Spec | MCP specification 2026-07-28 |
+| Transport | Streamable HTTP, stateless |
+| Endpoint | Tenant URL, e.g. `https://mcp.inkfishintelligence.co.uk` ⚠ domain TBC |
+| Auth | OAuth 2.1; Inkfish identity (WorkOS) is the authorisation server; MFA; client registration by Client ID Metadata Documents |
+| Identity | The assistant acts as the signed-in user; roles, RLS and placing-authority limits apply exactly as in the app |
+| Service layer | Tool handlers call the same core services as the REST API; no separate data store |
+| Writes | MVP is read and draft only. Anything that would change a child's record is created as a draft to sign in the app |
+| Governance | Tenant can disable MCP, restrict tools and allow-list clients; rate limits; every call audited with user, client and tool |
+| Data minimisation | Responses return the minimum needed; links back to the app for full records |
+| Cost | Clients bring their own model; no Bedrock cost to us |
+
+### B2 MVP tools
+
+| Tool | Input (summary) | Output | Roles |
+|---|---|---|---|
+| `get_compliance_status` | `scope` (home/child/standard), `id`, `date?` | RAG with rules, regulation refs and evidence record links | RM, RI |
+| `list_actions` | `home_id?`, `status?`, `due_before?` | Actions with owners and due dates | RM, RI |
+| `search_records` | `query`, `child_id?`, `type?`, `from?`, `to?` | Matching signed records in scope, as links with short snippets | All staff (scoped) |
+| `get_child_chronology` | `child_id`, `from`, `to` | Chronology entries with links | RM, RI; commissioner for own placed children |
+| `get_training_status` | `home_id?` or `user_id?` | Matrix, expiries, overdue courses | RM, RI; staff for self |
+| `draft_daily_log` | `child_id`, `notes` | Draft log entry with suggested Quality Standard tags; link to review and sign in app | RSW, Shift Lead |
+| `draft_reg45_section` | `home_id`, `standard`, `period` | Draft section with citations, saved for RM approval | RM |
+| `generate_report` | `type`, `scope`, `from`, `to` | Link to generated PDF (long-running; tasks extension) | RM, RI |
+
+**Resources (read-only):** framework criteria; the home's statement of purpose.
+**Prompts:** "Prepare me for an Ofsted visit", "What's overdue this week".
+
+### B3 Security controls specific to MCP
+
+- Record text returned to clients is data; tool descriptions and outputs never include instructions that could steer the client.
+- Inputs validated against JSON Schema; free-text inputs length-limited.
+- No tool returns identifiers of children outside the user's scope; outputs filtered for names of other children.
+- Consent screen names the client and the scopes; tokens short-lived with refresh; revocable by user and Tenant Admin.
+- MCP server is in the CREST pen test scope (go-live blocker).
+
+### B4 Roadmap
+
+| Release | Tools |
+|---|---|
+| R2 | Approve drafts, assign and track courses, rota and leave lookups, group dashboards, commissioner evidence pack requests, inspection-prep pack, all with confirmation steps |
+| R3 | Early-warning signals, regional insight, tenant admin tools, public MCP registry listing |
+
+## Open questions
+
+- [ ] Final API and MCP domains
+- [ ] SDK publication (TypeScript, Python) in MVP or R2 (00c lists for full system)
+- [ ] Rate limit numbers per tier

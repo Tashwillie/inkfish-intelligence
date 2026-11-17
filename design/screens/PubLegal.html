@@ -1,0 +1,103 @@
+<!doctype html><html lang="en-GB"><head><!-- P11 Legal hub · Inkfish Intelligence design reference (flat glass, v3). Sample data only. --><meta name="viewport" content="width=device-width,initial-scale=1"><meta charset="utf-8"><title>Legal hub</title></head><body><style>
+body{margin:0}
+.pg *{box-sizing:border-box}
+.pg{position:relative;display:flex;width:100%;background:#EDF3F5;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:#16323A;font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+.pg a{color:#00353F}.pg a:hover{color:#9A4B00}
+.side{flex:none;width:248px;background:#00353F}
+.col{flex:1;min-width:0;display:flex;flex-direction:column}
+.main{padding:24px 28px 110px;display:flex;flex-direction:column;gap:18px}
+.hd{display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px}
+.eye{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#9A4B00}
+.eye:before{content:"";width:18px;height:2px;background:#F79520}
+.h1{margin:4px 0 0;font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-.025em}
+.h2{margin:0;font-size:15px;line-height:1.3;font-weight:700;letter-spacing:-.005em}
+.sub{margin:6px 0 0;color:#5A6A72;font-size:14px}
+.mu{color:#5A6A72;font-size:12.5px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 16px;border:1px solid #C6D6DA;background:#fff;color:#16323A;font:inherit;font-size:13.5px;font-weight:600;text-decoration:none;border-radius:2px;white-space:nowrap}
+.btn.p{background:#F79520;border-color:#F79520;color:#16323A;font-weight:700}
+.btn.d{background:#00353F;border-color:#00353F;color:#fff}
+.btn.s{min-height:32px;padding:0 12px;font-size:12.5px}
+.tabs{display:flex;flex-wrap:wrap;gap:24px;border-bottom:1px solid #C6D6DA}
+.tab{padding:10px 0;font-size:13.5px;font-weight:600;color:#5A6A72;border-bottom:2px solid transparent;margin-bottom:-1px;text-decoration:none}
+.tab.on{color:#16323A;border-color:#F79520}
+.kp{display:grid;background:#fff;border:1px solid #C6D6DA;border-radius:2px}
+.kc{overflow:hidden;padding:14px 16px;border-right:1px solid #E6EFF3;display:flex;flex-direction:column;gap:4px;min-width:0}
+.kc:last-child{border-right:0}
+.kl{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#5A6A72}
+.kv{white-space:nowrap;font-size:26px;line-height:1.1;font-weight:700;letter-spacing:-.02em}
+.kd{font-size:12px;font-weight:600;display:flex;align-items:center;gap:6px}
+.pn{background:#fff;border:1px solid #C6D6DA;border-radius:2px;display:flex;flex-direction:column;min-width:0}
+.ph{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid #E6EFF3}
+.pb{padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.pn.dk{background:#00353F;border-color:#00353F;color:#F2F7F8}.pn.dk .ph{border-color:#0F4A56}.pn.dk .mu,.pn.dk .sub{color:#A9C2C8}.pn.dk a{color:#fff}
+.g{display:grid;gap:18px;align-items:start}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:2px 8px;font-size:11.5px;font-weight:700;border-radius:2px;white-space:nowrap}
+.chip:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.c-g{background:#E3F1EA;color:#17603F}.c-a{background:#FDEBD3;color:#8A4A06}.c-r{background:#FBE4E1;color:#9F1C14}.c-n{background:#E6EFF3;color:#3E5A61}.c-o{background:#fff;color:#9A4B00;border:1px dashed #F79520}.c-t{background:#00353F;color:#fff}
+.tw{overflow-x:auto}
+table.t{width:100%;border-collapse:collapse;font-size:13.5px}
+.t th{text-align:left;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#5A6A72;padding:9px 12px;border-bottom:1px solid #C6D6DA;background:#F6F9FA;white-space:nowrap}
+.t th:first-child,.t td:first-child{padding-left:18px}
+.t td:first-child{white-space:nowrap}
+.t td b{white-space:nowrap}
+.t td{padding:10px 12px;border-bottom:1px solid #E6EFF3;vertical-align:middle}
+.t tr:last-child td{border-bottom:0}
+.bar{height:6px;background:#E6EFF3;min-width:70px;flex:1}.bar>i{display:block;height:6px;background:#00353F}
+.li{display:flex;align-items:center;gap:12px;padding:11px 18px;border-bottom:1px solid #E6EFF3}.li:last-child{border-bottom:0}
+.pn.dk .li{border-color:#0F4A56}
+.ai{border:1.5px dashed #F79520;background:#FFFBF5;border-radius:2px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.ait{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#9A4B00}
+.cite{display:inline-flex;font-size:11.5px;font-weight:600;padding:1px 7px;background:#E6EFF3;color:#16323A;text-decoration:none;border-radius:2px}
+.f{width:100%;min-height:40px;padding:8px 12px;border:1px solid #A9C2C8;background:#fff;font:inherit;font-size:14px;color:#16323A;border-radius:2px}
+.lb{display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:700;color:#16323A}
+.fl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sel{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 12px;border:1px solid #C6D6DA;background:#fff;font-size:13px;font-weight:600;border-radius:2px}
+.av{width:28px;height:28px;border-radius:50%;background:#C6D6DA;color:#00353F;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.dock{position:absolute;right:20px;bottom:20px;z-index:5}
+.ph-img{background-size:cover;background-position:center}
+/* ---- flat glass layer ---- */
+.pg{background:radial-gradient(900px 620px at 8% 0%,rgba(247,149,32,.14),transparent 62%),radial-gradient(1000px 760px at 100% 8%,rgba(0,53,63,.16),transparent 60%),radial-gradient(900px 700px at 0% 60%,rgba(124,155,163,.22),transparent 60%),#E6EFF2}
+.side{background:transparent;width:264px;padding:12px 0 12px 12px}
+.pn,.kp{background:rgba(255,255,255,.62);border:1px solid rgba(255,255,255,.8);border-radius:2px;box-shadow:0 1px 2px rgba(0,53,63,.06);-webkit-backdrop-filter:blur(20px) saturate(150%);backdrop-filter:blur(20px) saturate(150%);overflow:hidden}
+.pn.dk{background:rgba(0,53,63,.88);border-color:rgba(255,255,255,.14)}
+.ph{border-bottom:1px solid rgba(0,53,63,.10)}
+.kc{border-right:1px solid rgba(0,53,63,.10)}
+.li{border-bottom:1px solid rgba(0,53,63,.08)}
+.t th{background:rgba(255,255,255,.4);border-bottom:1px solid rgba(0,53,63,.14)}
+.t td{border-bottom:1px solid rgba(0,53,63,.08)}
+.btn{border-radius:2px;background:rgba(255,255,255,.6);border:1px solid rgba(0,53,63,.16);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.btn.p{background:#F79520;border-color:#F79520}
+.btn.d{background:#00353F;border-color:#00353F;color:#fff}
+.sel{border-radius:2px;background:rgba(255,255,255,.55);border:1px solid rgba(0,53,63,.14);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.f{border-radius:2px;background:rgba(255,255,255,.72);border:1px solid rgba(0,53,63,.22)}
+.ai{border-radius:2px;background:rgba(255,250,242,.8);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.tabs{border-bottom:1px solid rgba(0,53,63,.16)}
+@media (prefers-reduced-transparency:reduce){.pn,.kp,.btn,.sel,.ai{-webkit-backdrop-filter:none;backdrop-filter:none;background:#fff}.pn.dk{background:#00353F}}
+@media (max-width:900px){.g{grid-template-columns:minmax(0,1fr)!important}.kp{grid-template-columns:repeat(2,minmax(0,1fr))!important}.side{display:none}}
+
+.w{width:100%;max-width:1240px;margin:0 auto;padding:0 40px}
+.pnav{display:flex;flex-wrap:wrap;align-items:center;gap:26px;padding:20px 0}
+.pnav a.l{font-size:14.5px;font-weight:600;text-decoration:none;color:inherit}
+.H1{margin:0;font-size:68px;line-height:1.0;font-weight:700;letter-spacing:-.04em}
+.H2{margin:0;font-size:44px;line-height:1.05;font-weight:700;letter-spacing:-.035em}
+.H3{margin:0;font-size:20px;line-height:1.25;font-weight:700;letter-spacing:-.01em}
+.H1 u,.H2 u{text-decoration:none;color:#F79520}
+.lead{margin:0;font-size:19px;line-height:1.5;color:#5A6A72;max-width:680px}
+.sec{padding:88px 0;display:flex;flex-direction:column;gap:36px}
+.dk{background:#00353F;color:#F2F7F8}.dk .lead,.dk .mu{color:#A9C2C8}.dk .eye{color:#F79520}
+.gr{display:grid;gap:1px;background:#C6D6DA;border:1px solid #C6D6DA}
+.gr>div{background:#fff;padding:28px;display:flex;flex-direction:column;gap:10px}
+.dk .gr{background:#1B5461;border-color:#1B5461}.dk .gr>div{background:#00353F}
+.big{font-size:64px;font-weight:700;line-height:1;letter-spacing:-.04em;color:#F79520}
+.tk{display:flex;gap:10px;align-items:flex-start}
+.tk:before{content:"";flex:none;width:9px;height:9px;margin-top:7px;background:#F79520;transform:rotate(45deg)}
+.btn.l{min-height:52px;padding:0 26px;font-size:15.5px}
+.ft{background:#00090C;color:#A9C2C8;padding:64px 0 36px;font-size:14px}
+.ft a{color:#F2F7F8;text-decoration:none}
+.gr{gap:16px;background:transparent;border:0}
+.gr>div{background:rgba(255,255,255,.58);border:1px solid rgba(255,255,255,.85);border-radius:2px;box-shadow:0 1px 2px rgba(0,53,63,.06);-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%)}
+.dk{background:radial-gradient(900px 500px at 15% 0%,rgba(247,149,32,.22),transparent 60%),radial-gradient(900px 600px at 90% 100%,rgba(124,155,163,.35),transparent 60%),#00252C}
+.dk .gr{background:transparent;border:0}.dk .gr>div{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);box-shadow:0 1px 2px rgba(0,53,63,.06)}
+.ph-img{border-radius:2px}
+@media (max-width:1000px){.H1{font-size:44px}.H2{font-size:32px}.gr{grid-template-columns:minmax(0,1fr)!important}.w{padding:0 20px}}
+</style><div class="pg" style="min-height:1700px;flex-direction:column" data-bg="#EDF3F5"><div class="w"><header class="pnav" style="color:#16323A"><a href="PubHome.html" aria-label="Inkfish Intelligence home" style="margin-right:auto;text-decoration:none"><span style="display:flex;align-items:center;gap:10px"><img src="../assets/mark-orange.png" alt="" style="height:34px;width:auto"><span style="display:flex;flex-direction:column;gap:3px"><img src="../assets/word-teal.png" alt="Inkfish" style="height:17px;width:auto;align-self:flex-start"><span style="font-size:9.5px;font-weight:700;letter-spacing:.24em;color:#9A4B00">INTELLIGENCE</span></span></span></a><nav aria-label="Main" style="display:flex;flex-wrap:wrap;gap:26px"><a class="l" href="PubProduct.html" style="">Product</a><a class="l" href="PubAI.html" style="">Inkfish AI</a><a class="l" href="PubCommissioners.html" style="">For commissioners</a><a class="l" href="PubPricing.html" style="">Pricing</a><a class="l" href="PubTrust.html" style="">Trust</a><a class="l" href="PubAbout.html" style="">About</a></nav><a class="btn" href="PubSignIn.html" style="">Sign in</a><a class="btn p" href="PubContact.html">Book a demo</a></header></div><section><div class="w" style="padding-top:56px;padding-bottom:24px;display:flex;flex-direction:column;gap:20px"><span class="eye">Legal</span><h1 class="H1" style="max-width:980px">Plain-English <u>policies.</u></h1><p class="lead">The short versions are here. The full documents are linked from each section.</p></div></section><section><div class="w" style="padding-bottom:80px;display:grid;grid-template-columns:260px 1fr;gap:40px;align-items:start"><nav aria-label="Legal" class="pn"><div class="li"><div style="flex:1;min-width:0"><div style="font-weight:600">Privacy notice</div><div class="mu">Staff, children, families</div></div></div><div class="li"><div style="flex:1;min-width:0"><div style="font-weight:600">Cookies</div><div class="mu">Essential only</div></div></div><div class="li"><div style="flex:1;min-width:0"><div style="font-weight:600">Terms of service</div><div class="mu">Providers</div></div></div><div class="li"><div style="flex:1;min-width:0"><div style="font-weight:600">Acceptable use</div><div class="mu">All users</div></div></div><div class="li"><div style="flex:1;min-width:0"><div style="font-weight:600">Accessibility statement</div><div class="mu">WCAG 2.2 AA</div></div></div><div class="li"><div style="flex:1;min-width:0"><div style="font-weight:600">AI impact assessment</div><div class="mu">Summary</div></div></div><div class="li"><div style="flex:1;min-width:0"><div style="font-weight:600">Complaints</div><div class="mu">How to raise one</div></div></div></nav><div style="display:flex;flex-direction:column;gap:18px"><section class="pn" style=""><div class="ph"><h2 class="h2">Privacy notice · summary</h2><span class="mu">Version 1.2</span><span style="margin-left:auto;display:flex;gap:6px"><a class="btn s" href="#">Full notice</a></span></div><div class="pb"><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px"><div><div class="kl">Who we are</div><div style="font-weight:600;margin-top:2px">Inkfish Intelligence [Ltd], processor for each provider</div></div><div><div class="kl">Whose data</div><div style="font-weight:600;margin-top:2px">Children, staff, families, professionals</div></div><div><div class="kl">Why</div><div style="font-weight:600;margin-top:2px">To record care and meet legal duties</div></div><div><div class="kl">Lawful basis</div><div style="font-weight:600;margin-top:2px">Legal obligation and public task (set by the provider)</div></div><div><div class="kl">Where</div><div style="font-weight:600;margin-top:2px">UK only (AWS London)</div></div><div><div class="kl">How long</div><div style="font-weight:600;margin-top:2px">Children's records 75 years; staff 15 years</div></div><div><div class="kl">Your rights</div><div style="font-weight:600;margin-top:2px">Access, correction, objection: ask the home first</div></div><div><div class="kl">Regulator</div><div style="font-weight:600;margin-top:2px">ICO registration [no.]</div></div></div><div class="fl"><a class="btn s" href="#">For children and young people (easy read)</a><a class="btn s" href="#">For staff</a><a class="btn s" href="#">For families</a></div></div></section><section class="pn" style=""><div class="ph"><h2 class="h2">Cookies</h2><span style="margin-left:auto;display:flex;gap:6px"></span></div><div class="pb"><p style="margin:0">We use essential cookies only: to keep you signed in and remember your accessibility settings. No advertising or tracking cookies, so there is no cookie banner.</p></div></section><section class="pn" style=""><div class="ph"><h2 class="h2">Accessibility statement</h2><span style="margin-left:auto;display:flex;gap:6px"></span></div><div class="pb"><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px"><div><div class="kl">Standard</div><div style="font-weight:600;margin-top:2px">WCAG 2.2 AA</div></div><div><div class="kl">Tested with</div><div style="font-weight:600;margin-top:2px">Keyboard, screen reader, 400% zoom</div></div><div><div class="kl">Known issues</div><div style="font-weight:600;margin-top:2px">Rota grid needs a list view on small screens</div></div><div><div class="kl">Contact</div><div style="font-weight:600;margin-top:2px">accessibility@[inkfish domain]</div></div></div><p class="mu" style="margin:0">Last tested [date]. We aim to fix accessibility problems within 10 working days.</p></div></section><section class="pn" style=""><div class="ph"><h2 class="h2">AI impact assessment · summary</h2><span style="margin-left:auto;display:flex;gap:6px"></span></div><div class="pb"><div style="display:flex;flex-direction:column;gap:8px"><span class="tk">AI drafts only; a named person approves every output</span><span class="tk">Rules, not AI, decide compliance status</span><span class="tk">No training on customer data; UK-only processing</span><span class="tk">Tested for accuracy and safeguarding recall before each release</span><span class="tk">Anyone can ask for a decision to be reviewed by a person</span></div></div></section></div></div></section><footer class="ft"><div class="w" style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px"><div style="display:flex;flex-direction:column;gap:14px"><span style="display:flex;align-items:center;gap:10px"><img src="../assets/mark-orange.png" alt="" style="height:34px;width:auto"><span style="display:flex;flex-direction:column;gap:3px"><img src="../assets/word-light.png" alt="Inkfish" style="height:17px;width:auto;align-self:flex-start"><span style="font-size:9.5px;font-weight:700;letter-spacing:.24em;color:#F79520">INTELLIGENCE</span></span></span><p style="margin:0;max-width:340px">The AI quality platform for children's homes. Built inside Inkfish Care homes, checked every day, shared with councils.</p></div><nav aria-label="Product" style="display:flex;flex-direction:column;gap:9px"><b style="color:#fff;font-size:11px;letter-spacing:.14em;text-transform:uppercase">Product</b><a href="PubProduct.html">Overview</a><a href="PubAI.html">Inkfish AI</a><a href="PubPricing.html">Pricing</a><a href="PubContact.html">Book a demo</a></nav><nav aria-label="Who it is for" style="display:flex;flex-direction:column;gap:9px"><b style="color:#fff;font-size:11px;letter-spacing:.14em;text-transform:uppercase">Who it is for</b><a href="PubProduct.html">Providers</a><a href="PubCommissioners.html">Commissioners</a><a href="PubAbout.html">About Inkfish</a><a href="PubSignIn.html">Sign in</a></nav><nav aria-label="Trust and legal" style="display:flex;flex-direction:column;gap:9px"><b style="color:#fff;font-size:11px;letter-spacing:.14em;text-transform:uppercase">Trust and legal</b><a href="PubTrust.html">Trust centre</a><a href="PubLegal.html">Privacy</a><a href="PubLegal.html">Terms</a><a href="PubLegal.html">Accessibility</a><a href="PubStatus.html">Status</a></nav><p style="grid-column:1/-1;margin:0;padding-top:24px;border-top:1px solid #16323A;font-size:12.5px">© Inkfish Intelligence [Ltd] · registered in England and Wales [no.] · part of Inkfish Group · UK-hosted</p></div></footer><div class="dock"><div style="font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;color:#16323A;display:flex;justify-content:flex-end;align-items:flex-end"><button type="button" aria-label="Open Inkfish AI" style="display:flex;align-items:center;gap:10px;height:54px;padding:0 18px 0 14px;border:1px solid rgba(255,255,255,.25);background:rgba(0,37,44,.86);color:#fff;font:inherit;font-weight:700;font-size:14px;box-shadow:0 18px 40px rgba(0,53,63,.38);border-radius:2px;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)"><img src="../assets/mark-orange.png" alt="" style="height:28px;width:auto">Ask Inkfish AI<span style="min-width:20px;height:20px;border-radius:2px;background:#F79520;color:#16323A;font-size:11.5px;display:flex;align-items:center;justify-content:center;padding:0 5px"><span data-n="badge">2</span></span></button></div></div></div></body></html>

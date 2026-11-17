@@ -1,0 +1,83 @@
+Ticket,Milestone,Roadmap phase,Title,Screens,Design files,Requirements,Docs to read,Status
+T-001,M1,Phase 1 Foundations,"Scaffold the monorepo: pnpm + Turborepo, apps/web (Next.js), apps/api (NestJS), packages/shared, packages/rules, services/ai (FastAPI)",,,,"13 §1-3, 07 §2",To do
+T-002,M1,Phase 1 Foundations,"Local stack with Docker Compose: PostgreSQL + pgvector, Redis, S3-compatible store, mail catcher; .env from .env.example",,,NFR-6,07 §6,To do
+T-003,M1,Phase 1 Foundations,"CI on pull request: lint, type-check, unit tests, secret scan, dependency scan, axe",,,NFR-12,13 §5,To do
+T-004,M1,Phase 1 Foundations,Design tokens and Tailwind theme in apps/web; base typography; page ground; reduced-transparency fallback,,,NFR-9,27 §2,To do
+T-005,M1,Phase 1 Foundations,"Core components with a gallery page: Button, Card, KeyFigures, StatusChip, DataTable, ListRow, Tabs, Filter, Field, ProgressBar, Notice, EmptyState, PageHeader","S1 Empty, loading & error states",design/screens/States.html,NFR-9,27 §4,To do
+T-006,M1,Phase 1 Foundations,"App shell: SideNav (provider, platform, commissioner modes), TopBar, AiDock (static, open and closed)",X1 Side navigation; X2 Top bar; X3 Inkfish AI pop-up,design/screens/Nav.html; design/screens/TopBar.html; design/screens/AIDock.html,,"27 §3, §5",To do
+T-007,M1,Phase 1 Foundations,"Chart components: sparkline, bar chart, line chart, gauge, each with a text value",G1 Group overview; G3 House dashboard,design/screens/GroupOverview.html; design/screens/HouseDashboard.html,NFR-9,27 §4,To do
+T-010,M2,Phase 1 Foundations,"Schema and migrations: Tenant, Home, User, RoleAssignment, Authority, DataSharingAgreement, with RLS policies",,,FR-ACC-1,"08 §3, 07 §4",To do
+T-011,M2,Phase 1 Foundations,"Request context: transaction wrapper that sets app.tenant_id, app.user_id, app.role, app.home_ids, app.authority_id; non-superuser app role",,,FR-ACC-1,"07 §4, ADR-003",To do
+T-012,M2,Phase 1 Foundations,Isolation test harness: cross-tenant and cross-authority attempts must fail; runs in CI,,,FR-ACC-1,"13 §4, 23",To do
+T-013,M2,Phase 1 Foundations,"Sign-in with WorkOS AuthKit, MFA enforced, session handling, sign-out; account access flows",P9 Sign in; P10 Account access,design/screens/PubSignIn.html; design/screens/PubAccess.html,"FR-ACC-3, FR-INT-4","ADR-007, 17",To do
+T-014,M2,Phase 1 Foundations,Role and scope guards for the six MVP roles; landing page per role,,,FR-ACC-1,04 §2,To do
+T-015,M2,Phase 1 Foundations,"Audit module: append-only AuditEvent, emitted by a shared interceptor; app role cannot update or delete",,,FR-AUD-1,"08 §10, 17",To do
+T-016,M2,Phase 1 Foundations,Users and roles screen,A3 Users & roles,design/screens/Users.html,FR-ACC-1,04 §2,To do
+T-017,M2,Phase 1 Foundations,Homes list and profile and security screens,G2 Homes; U4 Profile & security,design/screens/Homes.html; design/screens/Profile.html,FR-ACC-3,08 §3,To do
+T-018,M2,Phase 1 Foundations,"Synthetic seed data: one tenant, two homes, staff in each role, two authorities",,,NFR-6,13 §3,To do
+T-020,M3,Phase 2 Core build,"Schema: Child, Placement, Plan, Relationship with envelope encryption for identifiers and a blind index",,,"FR-CHD-1, FR-CHD-3","08 §4, ADR-006",To do
+T-021,M3,Phase 2 Core build,"Schema: Record, RecordVersion, RecordStandard; JSON Schema per record type; sign-off; immutability enforced in the database",,,"FR-REC-1, FR-REC-3, FR-REC-8",08 §5,To do
+T-022,M3,Phase 2 Core build,Framework data: QualityStandard QS1 to QS9 and regulation references as versioned seed data,,,FR-CMP-6,"08 §8, 05",To do
+T-023,M3,Phase 2 Core build,Young people list and young person record with automatic chronology and filters,C1 Young people; C2 Young person record,design/screens/YoungPeople.html; design/screens/YoungPersonRecord.html,"FR-CHD-1, FR-CHD-2",03 J3,To do
+T-024,M3,Phase 2 Core build,"Care and placement plan, risk assessment (versioned plans, review due dates)",C3 Care & placement plan; C4 Risk assessment,design/screens/CarePlan.html; design/screens/RiskAssessment.html,FR-CHD-1,08 §4,To do
+T-025,M3,Phase 2 Core build,Daily logs list and new log form with Quality Standard tagging before submit,C5 Daily logs; C6 New log (AI assist),design/screens/DailyLogs.html; design/screens/NewLog.html,"FR-REC-1, FR-REC-2, FR-REC-6",03 J1,To do
+T-026,M3,Phase 2 Core build,"Offline drafts in IndexedDB (12 hours), sync status and conflict handling",S2 Offline & sync conflicts,design/screens/OfflineSync.html,"FR-REC-4, NFR-2",ADR-013,To do
+T-027,M3,Phase 2 Core build,"Incidents list, incident detail, physical intervention, Reg 40 notification trail",C7 Incidents; C8 Incident & Reg 40,design/screens/Incidents.html; design/screens/IncidentDetail.html,"FR-REC-1, FR-REC-9","03 J2, 05",To do
+T-028,M3,Phase 2 Core build,Missing from care episodes,C9 Missing from care,design/screens/MissingFromCare.html,FR-REC-1,05,To do
+T-029,M3,Phase 2 Core build,"Medication: digital MAR, PRN and errors, two signatures (behind a feature flag until clinical sign-off)",C10 Medication (MAR),design/screens/Medication.html,FR-REC-1,ADR-014,To do
+T-030,M3,Phase 2 Core build,"Health and education, key work, family time, voice of the child",C11 Health & education; C12 Family time & key work,design/screens/HealthEducation.html; design/screens/KeyWork.html,FR-REC-1,04 F1,To do
+T-031,M3,Phase 2 Core build,"Safeguarding flags to named people, complaints",C13 Safeguarding & complaints,design/screens/Safeguarding.html,FR-REC-9,17,To do
+T-032,M3,Phase 2 Core build,"My shift, handover with shift sign-off, tasks and alerts",U1 My shift; U2 Handover; U3 Tasks & alerts,design/screens/MyShift.html; design/screens/Handover.html; design/screens/Tasks.html,FR-REC-7,03 J1,To do
+T-033,M3,Phase 2 Core build,PDF export of records,,,FR-REC-10,04 F1,To do
+T-034,M3,Phase 2 Core build,Tablet and phone layouts for shift and logging,U5 Mobile shift; U6 Mobile quick log; S4 Tablet · house dashboard (landscape); S5 Tablet · new log (portrait),design/screens/MobileShift.html; design/screens/MobileLog.html; design/screens/TabletHouse.html; design/screens/TabletLog.html,"NFR-9, NFR-10",27 §6,To do
+T-040,M4,Phase 2 Core build,"Schema: StaffMember, Qualification, Supervision, Shift, Task, LeaveRequest",,,FR-WF-1,08 §6,To do
+T-041,M4,Phase 2 Core build,"Staff list and staff profile (DBS dates, qualifications, start and leave dates)",W1 Staff; W2 Staff profile,design/screens/Staff.html; design/screens/StaffProfile.html,FR-WF-1,04 F3,To do
+T-042,M4,Phase 2 Core build,Supervision schedule and notes (notes encrypted),W4 Supervision,design/screens/Supervision.html,FR-WF-1,08 §6,To do
+T-043,M4,Phase 2 Core build,Rota and leave requests; rota CSV import,W3 Rota & leave,design/screens/Rota.html,FR-WF-1,10 I5,To do
+T-044,M4,Phase 2 Core build,"CSV import for staff, training, children and historic records with validation report and confirm step",A7 Data import,design/screens/DataImport.html,"FR-WF-3, FR-INT-3","09 A2, 10 I3",To do
+T-050,M5,Phase 2 Core build,"Schema: Course, Package, Assignment, Attempt, Certificate",,,FR-LMS-1,08 §7,To do
+T-051,M5,Phase 2 Core build,"Course catalogue and SCORM upload: validate imsmanifest.xml, store package, signed delivery",L3 Courses & SCORM,design/screens/Courses.html,"FR-LMS-1, FR-LMS-3","07 §5, ADR-010",To do
+T-052,M5,Phase 2 Core build,SCORM player on scorm-again in a sandboxed iframe; CMI data to the API; bookmark and resume,L1 My learning,design/screens/MyLearning.html,FR-LMS-2,ADR-010,To do
+T-053,M5,Phase 2 Core build,"Assignments by role, home or person; due dates, refresher intervals, reminders",L1 My learning,design/screens/MyLearning.html,FR-LMS-4,04 F7,To do
+T-054,M5,Phase 2 Core build,"Training matrix, certificates, expiry; external qualifications (Level 3, Level 5) with evidence upload",L2 Training matrix,design/screens/TrainingMatrix.html,"FR-LMS-5, FR-LMS-6, FR-WF-2",05,To do
+T-060,M6,Phase 2 Core build,"Schema: Framework, EvaluationArea, Criterion, CriterionStandard, EvidenceRule, RulePackVersion, RuleRun, RuleResult, Action",,,FR-CMP-6,08 §8-9,To do
+T-061,M6,Phase 2 Core build,"Rule pack v1 in packages/rules for the 2015 Regulations and SCCIF April 2026, with golden-fixture tests; draft pack for the proposed framework",,,FR-CMP-1,"05, ADR-004, ADR-005",To do
+T-062,M6,Phase 2 Core build,Rule runner: nightly BullMQ job per tenant and on-save checks; result history; create and close Actions,,,"FR-CMP-2, FR-CMP-3",07 §5,To do
+T-063,M6,Phase 2 Core build,"Overdue tracking (Reg 44, Reg 45, supervision, training, plan reviews) and notification thresholds",A5 Settings & AI,design/screens/Settings.html,"FR-CMP-4, FR-CMP-5",04 F4,To do
+T-064,M6,Phase 2 Core build,Ofsted readiness and standard detail screens,Q1 Ofsted readiness; Q2 Standard detail,design/screens/Readiness.html; design/screens/StandardDetail.html,FR-CMP-2,03 J3,To do
+T-065,M6,Phase 2 Core build,Actions board and list,Q3 Actions,design/screens/Actions.html,FR-CMP-3,04 F4,To do
+T-066,M6,Phase 2 Core build,"Reg 44 visits: log visits and reports, turn recommendations into actions",Q5 Reg 44 visits,design/screens/Reg44.html,FR-CMP-4,05,To do
+T-067,M6,Phase 2 Core build,House dashboard and group overview from live data,G3 House dashboard; G1 Group overview,design/screens/HouseDashboard.html; design/screens/GroupOverview.html,"FR-CMP-2, FR-WF-1",27 §3,To do
+T-070,M7,"Phase 3 AI, portal, MCP","AI service: FastAPI app, model gateway with bedrock (eu-west-2) and stub providers, versioned prompt files",,,"FR-AI-4, NFR-13","11 §4-6, ADR-009",To do
+T-071,M7,"Phase 3 AI, portal, MCP","Retrieval: pgvector embeddings of signed records, scope filters applied before similarity search",,,FR-AI-4,11 §4,To do
+T-072,M7,"Phase 3 AI, portal, MCP","Validators: citation check, hallucinated-entity check, other-children filter, language filter",,,"FR-AI-2, FR-AI-7",11 §5,To do
+T-073,M7,"Phase 3 AI, portal, MCP",AIOutput and approval flow with decision log and edit diff; AI drafts inbox,Q6 AI drafts inbox,design/screens/AIDrafts.html,"FR-AI-3, FR-AI-5",08 §10,To do
+T-074,M7,"Phase 3 AI, portal, MCP","Quick Log: dictation, AI tidy and tag suggestions that staff confirm",C6 New log (AI assist); U6 Mobile quick log,design/screens/NewLog.html; design/screens/MobileLog.html,FR-REC-5,11 §3,To do
+T-075,M7,"Phase 3 AI, portal, MCP","Shift summary, daily home summary, weekly manager digest",U2 Handover; G3 House dashboard,design/screens/Handover.html; design/screens/HouseDashboard.html,FR-AI-1,11 §3,To do
+T-076,M7,"Phase 3 AI, portal, MCP",Reg 45 first draft by Quality Standard with sentence-level sources,Q4 Reg 45 review,design/screens/Reg45.html,FR-AI-1,03 J4,To do
+T-077,M7,"Phase 3 AI, portal, MCP",One-click reports with PDF export,A2 Reports,design/screens/Reports.html,FR-AI-1,04 F5,To do
+T-078,M7,"Phase 3 AI, portal, MCP","AI pop-up live on every page with page context, suggested prompts and all states",X3 Inkfish AI pop-up; S3 Inkfish AI states,design/screens/AIDock.html; design/screens/AIStates.html,"FR-AI-2, FR-AI-3",27 §5,To do
+T-079,M7,"Phase 3 AI, portal, MCP",Ask the records: cited answers in the AI workspace (should-have),Q7 Ask Inkfish AI,design/screens/AskAI.html,FR-AI-6,11 §3,To do
+T-07A,M7,"Phase 3 AI, portal, MCP",Evaluation set and run on every prompt or model change,,,NFR-13,"11, 21",To do
+T-080,M8,"Phase 3 AI, portal, MCP","Schema: EvidencePack, CommissionerRequest; commissioner RLS policies through Placement and Authority",,,"FR-COM-1, FR-COM-2","08 §10, 07 §4",To do
+T-081,M8,"Phase 3 AI, portal, MCP","Evidence packs: build, review, approve and share",A1 Evidence packs,design/screens/EvidencePacks.html,FR-COM-1,03 J5,To do
+T-082,M8,"Phase 3 AI, portal, MCP",Data sharing agreement gate and commissioner access management,K4 Agreements & access,design/screens/CommAgreements.html,FR-COM-4,15,To do
+T-083,M8,"Phase 3 AI, portal, MCP",Commissioner overview and child evidence pack,K1 Commissioner overview; K2 Child evidence pack,design/screens/CommDashboard.html; design/screens/CommChildPack.html,"FR-COM-2, FR-COM-3",04 F6,To do
+T-084,M8,"Phase 3 AI, portal, MCP",Request and response thread,K3 Referrals & requests,design/screens/CommRequests.html,FR-COM-2,04 F6,To do
+T-090,M9,"Phase 3 AI, portal, MCP","Public REST API v1: OAuth 2.0 client credentials, scopes, cursor pagination, idempotency keys, problem+json errors, rate limits",,,FR-INT-1,09 Part A,To do
+T-091,M9,"Phase 3 AI, portal, MCP","Transactional outbox and webhook dispatcher: HMAC signing, retries with backoff, the five MVP events",,,FR-INT-2,"09 A3, ADR-012",To do
+T-092,M9,"Phase 3 AI, portal, MCP","MCP server inside the API: OAuth 2.1, the eight MVP tools, tenant allow-list, call audit",,,FR-INT-6,"09 Part B, ADR-011",To do
+T-093,M9,"Phase 3 AI, portal, MCP","Integrations screen: API clients, webhooks, MCP settings","A4 Integrations, API & MCP",design/screens/Integrations.html,"FR-INT-1, FR-INT-6",09,To do
+T-094,M9,"Phase 3 AI, portal, MCP",Email and SMS notifications through a transactional provider; no child names in messages,,,FR-INT-5,10 I8,To do
+T-100,M10,Phase 4 Go-live,Settings and AI settings,A5 Settings & AI,design/screens/Settings.html,FR-CMP-5,04,To do
+T-101,M10,Phase 4 Go-live,Audit log viewer with export,A6 Audit log,design/screens/AuditLog.html,FR-AUD-1,17,To do
+T-102,M10,Phase 4 Go-live,"Error, offline and maintenance pages; empty, loading and error states sweep","P12 Status & error pages; S1 Empty, loading & error states",design/screens/PubStatus.html; design/screens/States.html,NFR-9,27,To do
+T-103,M10,Phase 4 Go-live,"Break-glass procedure for platform staff: approval, reason, time limit, full logging (script and runbook, no screen)",,,FR-ACC-2,"17, 24",To do
+T-110,M11,Phase 4 Go-live,"Terraform for dev, staging, production and backup accounts in eu-west-2; blue/green deploy; secrets in Secrets Manager",,,"NFR-6, NFR-7","13 §5-7, 24",To do
+T-111,M11,Phase 4 Go-live,Load test with k6 (save under 500 ms p95); performance budget for the PWA,,,NFR-3,13 §4,To do
+T-112,M11,Phase 4 Go-live,"Backup, point-in-time recovery and a rehearsed restore",,,NFR-5,"24, ADR-008",To do
+T-113,M11,Phase 4 Go-live,"Accessibility audit: axe, keyboard, screen reader, contrast on glass, on real tablets",,,NFR-9,"22, 27 §7",To do
+T-114,M11,Phase 4 Go-live,"Pen test preparation, fixes and retest; threat model review",,,NFR-6,"20, 17",To do
+T-115,M11,Phase 4 Go-live,UAT scripts with Compass House staff; data import and spot check; hypercare,,,,"23, 06",To do
+T-120,M12,Any time,"Public layout, header and footer; home, product, Inkfish AI, commissioners, pricing, trust, about",P1 Home; P2 Product; P3 Inkfish AI; P4 For commissioners; P5 Pricing; P6 Trust centre; P7 About,design/screens/PubHome.html; design/screens/PubProduct.html; design/screens/PubAI.html; design/screens/PubCommissioners.html; design/screens/PubPricing.html; design/screens/PubTrust.html; design/screens/PubAbout.html,,27,To do
+T-121,M12,Any time,Book a demo form (to Zoho CRM) and legal hub,P8 Book a demo; P11 Legal hub,design/screens/PubContact.html; design/screens/PubLegal.html,,"16, 22, 25",To do

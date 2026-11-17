@@ -1,0 +1,103 @@
+<!doctype html><html lang="en-GB"><head><!-- P5 Pricing · Inkfish Intelligence design reference (flat glass, v3). Sample data only. --><meta name="viewport" content="width=device-width,initial-scale=1"><meta charset="utf-8"><title>Pricing</title></head><body><style>
+body{margin:0}
+.pg *{box-sizing:border-box}
+.pg{position:relative;display:flex;width:100%;background:#EDF3F5;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:#16323A;font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+.pg a{color:#00353F}.pg a:hover{color:#9A4B00}
+.side{flex:none;width:248px;background:#00353F}
+.col{flex:1;min-width:0;display:flex;flex-direction:column}
+.main{padding:24px 28px 110px;display:flex;flex-direction:column;gap:18px}
+.hd{display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px}
+.eye{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#9A4B00}
+.eye:before{content:"";width:18px;height:2px;background:#F79520}
+.h1{margin:4px 0 0;font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-.025em}
+.h2{margin:0;font-size:15px;line-height:1.3;font-weight:700;letter-spacing:-.005em}
+.sub{margin:6px 0 0;color:#5A6A72;font-size:14px}
+.mu{color:#5A6A72;font-size:12.5px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 16px;border:1px solid #C6D6DA;background:#fff;color:#16323A;font:inherit;font-size:13.5px;font-weight:600;text-decoration:none;border-radius:2px;white-space:nowrap}
+.btn.p{background:#F79520;border-color:#F79520;color:#16323A;font-weight:700}
+.btn.d{background:#00353F;border-color:#00353F;color:#fff}
+.btn.s{min-height:32px;padding:0 12px;font-size:12.5px}
+.tabs{display:flex;flex-wrap:wrap;gap:24px;border-bottom:1px solid #C6D6DA}
+.tab{padding:10px 0;font-size:13.5px;font-weight:600;color:#5A6A72;border-bottom:2px solid transparent;margin-bottom:-1px;text-decoration:none}
+.tab.on{color:#16323A;border-color:#F79520}
+.kp{display:grid;background:#fff;border:1px solid #C6D6DA;border-radius:2px}
+.kc{overflow:hidden;padding:14px 16px;border-right:1px solid #E6EFF3;display:flex;flex-direction:column;gap:4px;min-width:0}
+.kc:last-child{border-right:0}
+.kl{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#5A6A72}
+.kv{white-space:nowrap;font-size:26px;line-height:1.1;font-weight:700;letter-spacing:-.02em}
+.kd{font-size:12px;font-weight:600;display:flex;align-items:center;gap:6px}
+.pn{background:#fff;border:1px solid #C6D6DA;border-radius:2px;display:flex;flex-direction:column;min-width:0}
+.ph{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid #E6EFF3}
+.pb{padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.pn.dk{background:#00353F;border-color:#00353F;color:#F2F7F8}.pn.dk .ph{border-color:#0F4A56}.pn.dk .mu,.pn.dk .sub{color:#A9C2C8}.pn.dk a{color:#fff}
+.g{display:grid;gap:18px;align-items:start}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:2px 8px;font-size:11.5px;font-weight:700;border-radius:2px;white-space:nowrap}
+.chip:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.c-g{background:#E3F1EA;color:#17603F}.c-a{background:#FDEBD3;color:#8A4A06}.c-r{background:#FBE4E1;color:#9F1C14}.c-n{background:#E6EFF3;color:#3E5A61}.c-o{background:#fff;color:#9A4B00;border:1px dashed #F79520}.c-t{background:#00353F;color:#fff}
+.tw{overflow-x:auto}
+table.t{width:100%;border-collapse:collapse;font-size:13.5px}
+.t th{text-align:left;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#5A6A72;padding:9px 12px;border-bottom:1px solid #C6D6DA;background:#F6F9FA;white-space:nowrap}
+.t th:first-child,.t td:first-child{padding-left:18px}
+.t td:first-child{white-space:nowrap}
+.t td b{white-space:nowrap}
+.t td{padding:10px 12px;border-bottom:1px solid #E6EFF3;vertical-align:middle}
+.t tr:last-child td{border-bottom:0}
+.bar{height:6px;background:#E6EFF3;min-width:70px;flex:1}.bar>i{display:block;height:6px;background:#00353F}
+.li{display:flex;align-items:center;gap:12px;padding:11px 18px;border-bottom:1px solid #E6EFF3}.li:last-child{border-bottom:0}
+.pn.dk .li{border-color:#0F4A56}
+.ai{border:1.5px dashed #F79520;background:#FFFBF5;border-radius:2px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.ait{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#9A4B00}
+.cite{display:inline-flex;font-size:11.5px;font-weight:600;padding:1px 7px;background:#E6EFF3;color:#16323A;text-decoration:none;border-radius:2px}
+.f{width:100%;min-height:40px;padding:8px 12px;border:1px solid #A9C2C8;background:#fff;font:inherit;font-size:14px;color:#16323A;border-radius:2px}
+.lb{display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:700;color:#16323A}
+.fl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sel{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 12px;border:1px solid #C6D6DA;background:#fff;font-size:13px;font-weight:600;border-radius:2px}
+.av{width:28px;height:28px;border-radius:50%;background:#C6D6DA;color:#00353F;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.dock{position:absolute;right:20px;bottom:20px;z-index:5}
+.ph-img{background-size:cover;background-position:center}
+/* ---- flat glass layer ---- */
+.pg{background:radial-gradient(900px 620px at 8% 0%,rgba(247,149,32,.14),transparent 62%),radial-gradient(1000px 760px at 100% 8%,rgba(0,53,63,.16),transparent 60%),radial-gradient(900px 700px at 0% 60%,rgba(124,155,163,.22),transparent 60%),#E6EFF2}
+.side{background:transparent;width:264px;padding:12px 0 12px 12px}
+.pn,.kp{background:rgba(255,255,255,.62);border:1px solid rgba(255,255,255,.8);border-radius:2px;box-shadow:0 1px 2px rgba(0,53,63,.06);-webkit-backdrop-filter:blur(20px) saturate(150%);backdrop-filter:blur(20px) saturate(150%);overflow:hidden}
+.pn.dk{background:rgba(0,53,63,.88);border-color:rgba(255,255,255,.14)}
+.ph{border-bottom:1px solid rgba(0,53,63,.10)}
+.kc{border-right:1px solid rgba(0,53,63,.10)}
+.li{border-bottom:1px solid rgba(0,53,63,.08)}
+.t th{background:rgba(255,255,255,.4);border-bottom:1px solid rgba(0,53,63,.14)}
+.t td{border-bottom:1px solid rgba(0,53,63,.08)}
+.btn{border-radius:2px;background:rgba(255,255,255,.6);border:1px solid rgba(0,53,63,.16);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.btn.p{background:#F79520;border-color:#F79520}
+.btn.d{background:#00353F;border-color:#00353F;color:#fff}
+.sel{border-radius:2px;background:rgba(255,255,255,.55);border:1px solid rgba(0,53,63,.14);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.f{border-radius:2px;background:rgba(255,255,255,.72);border:1px solid rgba(0,53,63,.22)}
+.ai{border-radius:2px;background:rgba(255,250,242,.8);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.tabs{border-bottom:1px solid rgba(0,53,63,.16)}
+@media (prefers-reduced-transparency:reduce){.pn,.kp,.btn,.sel,.ai{-webkit-backdrop-filter:none;backdrop-filter:none;background:#fff}.pn.dk{background:#00353F}}
+@media (max-width:900px){.g{grid-template-columns:minmax(0,1fr)!important}.kp{grid-template-columns:repeat(2,minmax(0,1fr))!important}.side{display:none}}
+
+.w{width:100%;max-width:1240px;margin:0 auto;padding:0 40px}
+.pnav{display:flex;flex-wrap:wrap;align-items:center;gap:26px;padding:20px 0}
+.pnav a.l{font-size:14.5px;font-weight:600;text-decoration:none;color:inherit}
+.H1{margin:0;font-size:68px;line-height:1.0;font-weight:700;letter-spacing:-.04em}
+.H2{margin:0;font-size:44px;line-height:1.05;font-weight:700;letter-spacing:-.035em}
+.H3{margin:0;font-size:20px;line-height:1.25;font-weight:700;letter-spacing:-.01em}
+.H1 u,.H2 u{text-decoration:none;color:#F79520}
+.lead{margin:0;font-size:19px;line-height:1.5;color:#5A6A72;max-width:680px}
+.sec{padding:88px 0;display:flex;flex-direction:column;gap:36px}
+.dk{background:#00353F;color:#F2F7F8}.dk .lead,.dk .mu{color:#A9C2C8}.dk .eye{color:#F79520}
+.gr{display:grid;gap:1px;background:#C6D6DA;border:1px solid #C6D6DA}
+.gr>div{background:#fff;padding:28px;display:flex;flex-direction:column;gap:10px}
+.dk .gr{background:#1B5461;border-color:#1B5461}.dk .gr>div{background:#00353F}
+.big{font-size:64px;font-weight:700;line-height:1;letter-spacing:-.04em;color:#F79520}
+.tk{display:flex;gap:10px;align-items:flex-start}
+.tk:before{content:"";flex:none;width:9px;height:9px;margin-top:7px;background:#F79520;transform:rotate(45deg)}
+.btn.l{min-height:52px;padding:0 26px;font-size:15.5px}
+.ft{background:#00090C;color:#A9C2C8;padding:64px 0 36px;font-size:14px}
+.ft a{color:#F2F7F8;text-decoration:none}
+.gr{gap:16px;background:transparent;border:0}
+.gr>div{background:rgba(255,255,255,.58);border:1px solid rgba(255,255,255,.85);border-radius:2px;box-shadow:0 1px 2px rgba(0,53,63,.06);-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%)}
+.dk{background:radial-gradient(900px 500px at 15% 0%,rgba(247,149,32,.22),transparent 60%),radial-gradient(900px 600px at 90% 100%,rgba(124,155,163,.35),transparent 60%),#00252C}
+.dk .gr{background:transparent;border:0}.dk .gr>div{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);box-shadow:0 1px 2px rgba(0,53,63,.06)}
+.ph-img{border-radius:2px}
+@media (max-width:1000px){.H1{font-size:44px}.H2{font-size:32px}.gr{grid-template-columns:minmax(0,1fr)!important}.w{padding:0 20px}}
+</style><div class="pg" style="min-height:2920px;flex-direction:column" data-bg="#EDF3F5"><div class="w"><header class="pnav" style="color:#16323A"><a href="PubHome.html" aria-label="Inkfish Intelligence home" style="margin-right:auto;text-decoration:none"><span style="display:flex;align-items:center;gap:10px"><img src="../assets/mark-orange.png" alt="" style="height:34px;width:auto"><span style="display:flex;flex-direction:column;gap:3px"><img src="../assets/word-teal.png" alt="Inkfish" style="height:17px;width:auto;align-self:flex-start"><span style="font-size:9.5px;font-weight:700;letter-spacing:.24em;color:#9A4B00">INTELLIGENCE</span></span></span></a><nav aria-label="Main" style="display:flex;flex-wrap:wrap;gap:26px"><a class="l" href="PubProduct.html" style="">Product</a><a class="l" href="PubAI.html" style="">Inkfish AI</a><a class="l" href="PubCommissioners.html" style="">For commissioners</a><a class="l" href="PubPricing.html" style="box-shadow:0 2px 0 #F79520">Pricing</a><a class="l" href="PubTrust.html" style="">Trust</a><a class="l" href="PubAbout.html" style="">About</a></nav><a class="btn" href="PubSignIn.html" style="">Sign in</a><a class="btn p" href="PubContact.html">Book a demo</a></header></div><section><div class="w" style="padding-top:56px;padding-bottom:24px;display:flex;flex-direction:column;gap:20px"><span class="eye">Pricing</span><h1 class="H1" style="max-width:980px">Simple pricing, <u>per home.</u></h1><p class="lead">Inkfish AI is included in every plan. Commissioners never pay. No set-up fee for the pilot cohort.</p><span class="chip c-a" style="align-self:flex-start">Working assumptions · to be confirmed before launch</span></div></section><section><div class="w" style="padding-bottom:40px"><div class="gr" style="grid-template-columns:repeat(4,minmax(0,1fr))"><div><span style="height:21px"></span><h3 class="H3">Intelligence</h3><p class="mu" style="margin:0">Daily compliance on top of your current system.</p><div><span style="font-size:52px;font-weight:700;letter-spacing:-.04em">£250</span> <span class="mu">per home / month</span></div><a class="btn " href="PubContact.html">Book a demo</a><div style="display:flex;flex-direction:column;gap:8px"><span class="tk">Readiness dashboard and actions</span><span class="tk">Inkfish AI drafts and answers</span><span class="tk">Evidence packs</span><span class="tk">Nightly import from your system</span></div></div><div><span class="chip c-a">Most chosen</span><h3 class="H3">Complete</h3><p class="mu" style="margin:0">Run the whole home on Inkfish.</p><div><span style="font-size:52px;font-weight:700;letter-spacing:-.04em">£450</span> <span class="mu">per home / month</span></div><a class="btn p" href="PubContact.html">Book a demo</a><div style="display:flex;flex-direction:column;gap:8px"><span class="tk">Everything in Intelligence</span><span class="tk">Care recording, incidents, eMAR</span><span class="tk">Workforce, rota, supervision</span><span class="tk">Commissioner portal</span></div></div><div><span style="height:21px"></span><h3 class="H3">Group</h3><p class="mu" style="margin:0">For providers with several homes.</p><div><span style="font-size:52px;font-weight:700;letter-spacing:-.04em">£550</span> <span class="mu">per home / month</span></div><a class="btn " href="PubContact.html">Book a demo</a><div style="display:flex;flex-direction:column;gap:8px"><span class="tk">Everything in Complete</span><span class="tk">Group and RI dashboards</span><span class="tk">Single sign-on and custom roles</span><span class="tk">API and MCP read and draft</span></div></div><div><span style="height:21px"></span><h3 class="H3">Commissioner</h3><p class="mu" style="margin:0">Approved evidence for placed children.</p><div><span style="font-size:52px;font-weight:700;letter-spacing:-.04em">Free</span> <span class="mu">for councils</span></div><a class="btn " href="PubContact.html">Request access</a><div style="display:flex;flex-direction:column;gap:8px"><span class="tk">Child packs and updates</span><span class="tk">Referrals and requests</span><span class="tk">Unlimited users</span></div></div></div></div></section><section><div class="w" style="padding-bottom:72px"><div class="pn"><div class="pb" style="flex-direction:row;flex-wrap:wrap;align-items:center;gap:20px"><div style="flex:1 1 400px"><h3 class="H3">Learning add-on</h3><span class="mu">Full LMS with SCORM, training matrix, policies and certificates</span></div><span style="font-size:36px;font-weight:700">£4</span><span class="mu">per user / month</span></div></div></div></section><section class="" style="background:rgba(255,255,255,.38)"><div class="w sec" style=""><div style="display:flex;flex-direction:column;gap:14px"><span class="eye">Compare</span><h2 class="H2">Plan by <u>plan.</u></h2></div><div class="pn"><div class="tw"><table class="t"><thead><tr><th scope="col">Feature</th><th scope="col">Intelligence</th><th scope="col">Complete</th><th scope="col">Group</th></tr></thead><tbody><tr><td>Daily Ofsted readiness and actions</td><td>Included</td><td>Included</td><td>Included</td></tr><tr><td>Inkfish AI on every page</td><td>Included</td><td>Included</td><td>Included</td></tr><tr><td>Evidence packs, Reg 44 and Reg 45</td><td>Included</td><td>Included</td><td>Included</td></tr><tr><td>Care recording, incidents and eMAR</td><td>—</td><td>Included</td><td>Included</td></tr><tr><td>Workforce, rota and safer recruitment</td><td>—</td><td>Included</td><td>Included</td></tr><tr><td>Commissioner portal</td><td>—</td><td>Included</td><td>Included</td></tr><tr><td>Group and RI dashboards</td><td>—</td><td>—</td><td>Included</td></tr><tr><td>Single sign-on</td><td>—</td><td>—</td><td>Included</td></tr><tr><td>API and MCP server</td><td>Read</td><td>Read</td><td>Read and draft</td></tr><tr><td>Support</td><td>Email</td><td>Email and phone</td><td>Named contact</td></tr></tbody></table></div></div></div></section><section class="" style=""><div class="w sec" style=""><div style="display:flex;flex-direction:column;gap:14px"><span class="eye">Questions</span><h2 class="H2">The ones we <u>get asked.</u></h2></div><div class="gr" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div><h3 class="H3">Is AI usage capped?</h3><p class="mu" style="margin:0;font-size:15px">No per-call charges. Fair use applies.</p></div><div><h3 class="H3">Can we leave and take our data?</h3><p class="mu" style="margin:0;font-size:15px">Yes. Full export in open formats at any time, free on exit.</p></div><div><h3 class="H3">What about a home that is not open yet?</h3><p class="mu" style="margin:0;font-size:15px">Pre-registration homes are free until the first child moves in.</p></div><div><h3 class="H3">Is there a contract?</h3><p class="mu" style="margin:0;font-size:15px">12 months, then rolling. Pilot homes can leave at any time.</p></div></div></div></section><section style="padding:0 40px 56px"><div class="w" style="background:#F79520;color:#16323A;border-radius:2px;border:1px solid rgba(255,255,255,.5);box-shadow:0 1px 2px rgba(0,53,63,.06);padding:56px;display:flex;flex-wrap:wrap;gap:24px;align-items:center"><div style="flex:1 1 480px"><h2 class="H2">See it with a home like yours</h2><p style="margin:10px 0 0;font-size:18px">30 minutes with someone who has run a children's home.</p></div><a class="btn d l" href="PubContact.html">Book a demo</a><a class="btn l" href="PubPricing.html" style="background:transparent;border-color:#16323A">See pricing</a></div></section><footer class="ft"><div class="w" style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px"><div style="display:flex;flex-direction:column;gap:14px"><span style="display:flex;align-items:center;gap:10px"><img src="../assets/mark-orange.png" alt="" style="height:34px;width:auto"><span style="display:flex;flex-direction:column;gap:3px"><img src="../assets/word-light.png" alt="Inkfish" style="height:17px;width:auto;align-self:flex-start"><span style="font-size:9.5px;font-weight:700;letter-spacing:.24em;color:#F79520">INTELLIGENCE</span></span></span><p style="margin:0;max-width:340px">The AI quality platform for children's homes. Built inside Inkfish Care homes, checked every day, shared with councils.</p></div><nav aria-label="Product" style="display:flex;flex-direction:column;gap:9px"><b style="color:#fff;font-size:11px;letter-spacing:.14em;text-transform:uppercase">Product</b><a href="PubProduct.html">Overview</a><a href="PubAI.html">Inkfish AI</a><a href="PubPricing.html">Pricing</a><a href="PubContact.html">Book a demo</a></nav><nav aria-label="Who it is for" style="display:flex;flex-direction:column;gap:9px"><b style="color:#fff;font-size:11px;letter-spacing:.14em;text-transform:uppercase">Who it is for</b><a href="PubProduct.html">Providers</a><a href="PubCommissioners.html">Commissioners</a><a href="PubAbout.html">About Inkfish</a><a href="PubSignIn.html">Sign in</a></nav><nav aria-label="Trust and legal" style="display:flex;flex-direction:column;gap:9px"><b style="color:#fff;font-size:11px;letter-spacing:.14em;text-transform:uppercase">Trust and legal</b><a href="PubTrust.html">Trust centre</a><a href="PubLegal.html">Privacy</a><a href="PubLegal.html">Terms</a><a href="PubLegal.html">Accessibility</a><a href="PubStatus.html">Status</a></nav><p style="grid-column:1/-1;margin:0;padding-top:24px;border-top:1px solid #16323A;font-size:12.5px">© Inkfish Intelligence [Ltd] · registered in England and Wales [no.] · part of Inkfish Group · UK-hosted</p></div></footer><div class="dock"><div style="font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;color:#16323A;display:flex;justify-content:flex-end;align-items:flex-end"><button type="button" aria-label="Open Inkfish AI" style="display:flex;align-items:center;gap:10px;height:54px;padding:0 18px 0 14px;border:1px solid rgba(255,255,255,.25);background:rgba(0,37,44,.86);color:#fff;font:inherit;font-weight:700;font-size:14px;box-shadow:0 18px 40px rgba(0,53,63,.38);border-radius:2px;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)"><img src="../assets/mark-orange.png" alt="" style="height:28px;width:auto">Ask Inkfish AI<span style="min-width:20px;height:20px;border-radius:2px;background:#F79520;color:#16323A;font-size:11.5px;display:flex;align-items:center;justify-content:center;padding:0 5px"><span data-n="badge">2</span></span></button></div></div></div></body></html>

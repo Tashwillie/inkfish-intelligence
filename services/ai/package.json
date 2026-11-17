@@ -1,0 +1,11 @@
+{
+  "name": "@inkfish/ai",
+  "private": true,
+  "version": "0.0.1",
+  "scripts": {
+    "dev": "node ./task.cjs -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload",
+    "lint": "node ./task.cjs -m ruff check .",
+    "typecheck": "node ./task.cjs -m mypy app",
+    "test": "node ./task.cjs -m pytest"
+  }
+}

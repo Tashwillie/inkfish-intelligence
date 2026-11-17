@@ -1,0 +1,15 @@
+---
+description: Architecture, module boundaries and repo layout
+globs: apps/api/**, packages/**
+alwaysApply: false
+---
+Source: `docs/07-architecture.md`, `docs/12-adrs.md`, `docs/13-dev-standards.md`.
+
+- NestJS modular monolith. Modules: tenancy, care, child, workforce, learning, compliance, evidence, ai-gateway, integration, mcp, audit.
+- A module exposes a public service interface. No cross-module imports of entities, repositories or tables. Add or keep the lint rule that enforces this.
+- Web app, public REST API and MCP tools call the same service methods. Never add logic to a controller or MCP handler that the others would miss.
+- Writes that must emit events write an `OutboxEvent` in the same transaction (ADR-012). Never call a webhook inline.
+- Framework content (standards, criteria, evidence rules, regulation refs) is versioned data (ADR-005). Rule logic lives in `packages/rules`, versioned in Git, pure functions with golden-fixture tests.
+- The AI service is a separate Python app. The API talks to it through the ai-gateway module over an OpenAPI contract. Nothing else calls a model.
+- TypeScript strict, no `any` without a comment explaining why. Shared types and Zod/JSON schemas live in `packages/shared`.
+- Conventional Commits. Short branches off `main`. Feature flags per tenant for unreleased features.

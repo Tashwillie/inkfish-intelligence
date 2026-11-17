@@ -1,0 +1,37 @@
+/* Tailwind CSS v4 theme mapping. In apps/web/app/globals.css:
+   @import "tailwindcss";
+   @import "./tokens.css";
+   @import "./tailwind-theme.css";
+   Gives utilities such as bg-ink-teal, text-ink-slate, bg-status-green-bg, rounded-flat, shadow-card.
+   On Tailwind v3, map the same variables under theme.extend in tailwind.config instead. */
+@theme inline {
+  --color-ink-deep: var(--ink-deep);
+  --color-ink-teal: var(--ink-teal);
+  --color-ink-orange: var(--ink-orange);
+  --color-ink-night: var(--ink-night);
+  --color-ink-slate: var(--ink-slate);
+  --color-ink-steel-600: var(--ink-steel-600);
+  --color-ink-mist: var(--ink-mist);
+  --color-ink-pale: var(--ink-pale);
+  --color-ink-line: var(--ink-line);
+  --color-ink-steel-100: var(--ink-steel-100);
+  --color-ink-steel-50: var(--ink-steel-50);
+  --color-ink-snow: var(--ink-snow);
+  --color-ink-on-dark: var(--ink-on-dark);
+  --color-white: var(--white);
+  --color-ink-orange-text: var(--ink-orange-text);
+  --color-status-green-bg: var(--status-green-bg);
+  --color-status-green-fg: var(--status-green-fg);
+  --color-status-amber-bg: var(--status-amber-bg);
+  --color-status-amber-fg: var(--status-amber-fg);
+  --color-status-red-bg: var(--status-red-bg);
+  --color-status-red-fg: var(--status-red-fg);
+  --color-status-neutral-bg: var(--status-neutral-bg);
+  --color-status-neutral-fg: var(--status-neutral-fg);
+  --color-chart-line: var(--chart-line);
+  --color-chart-accent: var(--chart-accent);
+  --color-chart-grid: var(--chart-grid);
+  --radius-flat: var(--radius);
+  --shadow-card: var(--shadow-flat);
+  --shadow-popup: var(--shadow-dock);
+}

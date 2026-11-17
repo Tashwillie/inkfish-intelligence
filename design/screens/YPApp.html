@@ -1,0 +1,77 @@
+<!doctype html><html lang="en-GB"><head><!-- U7 Young person app · Inkfish Intelligence design reference (flat glass, v3). Sample data only. --><meta name="viewport" content="width=device-width,initial-scale=1"><meta charset="utf-8"><title>Young person app</title></head><body><style>
+body{margin:0}
+.pg *{box-sizing:border-box}
+.pg{position:relative;display:flex;width:100%;background:#EDF3F5;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:#16323A;font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+.pg a{color:#00353F}.pg a:hover{color:#9A4B00}
+.side{flex:none;width:248px;background:#00353F}
+.col{flex:1;min-width:0;display:flex;flex-direction:column}
+.main{padding:24px 28px 110px;display:flex;flex-direction:column;gap:18px}
+.hd{display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px}
+.eye{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#9A4B00}
+.eye:before{content:"";width:18px;height:2px;background:#F79520}
+.h1{margin:4px 0 0;font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-.025em}
+.h2{margin:0;font-size:15px;line-height:1.3;font-weight:700;letter-spacing:-.005em}
+.sub{margin:6px 0 0;color:#5A6A72;font-size:14px}
+.mu{color:#5A6A72;font-size:12.5px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 16px;border:1px solid #C6D6DA;background:#fff;color:#16323A;font:inherit;font-size:13.5px;font-weight:600;text-decoration:none;border-radius:2px;white-space:nowrap}
+.btn.p{background:#F79520;border-color:#F79520;color:#16323A;font-weight:700}
+.btn.d{background:#00353F;border-color:#00353F;color:#fff}
+.btn.s{min-height:32px;padding:0 12px;font-size:12.5px}
+.tabs{display:flex;flex-wrap:wrap;gap:24px;border-bottom:1px solid #C6D6DA}
+.tab{padding:10px 0;font-size:13.5px;font-weight:600;color:#5A6A72;border-bottom:2px solid transparent;margin-bottom:-1px;text-decoration:none}
+.tab.on{color:#16323A;border-color:#F79520}
+.kp{display:grid;background:#fff;border:1px solid #C6D6DA;border-radius:2px}
+.kc{overflow:hidden;padding:14px 16px;border-right:1px solid #E6EFF3;display:flex;flex-direction:column;gap:4px;min-width:0}
+.kc:last-child{border-right:0}
+.kl{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#5A6A72}
+.kv{white-space:nowrap;font-size:26px;line-height:1.1;font-weight:700;letter-spacing:-.02em}
+.kd{font-size:12px;font-weight:600;display:flex;align-items:center;gap:6px}
+.pn{background:#fff;border:1px solid #C6D6DA;border-radius:2px;display:flex;flex-direction:column;min-width:0}
+.ph{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid #E6EFF3}
+.pb{padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.pn.dk{background:#00353F;border-color:#00353F;color:#F2F7F8}.pn.dk .ph{border-color:#0F4A56}.pn.dk .mu,.pn.dk .sub{color:#A9C2C8}.pn.dk a{color:#fff}
+.g{display:grid;gap:18px;align-items:start}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:2px 8px;font-size:11.5px;font-weight:700;border-radius:2px;white-space:nowrap}
+.chip:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.c-g{background:#E3F1EA;color:#17603F}.c-a{background:#FDEBD3;color:#8A4A06}.c-r{background:#FBE4E1;color:#9F1C14}.c-n{background:#E6EFF3;color:#3E5A61}.c-o{background:#fff;color:#9A4B00;border:1px dashed #F79520}.c-t{background:#00353F;color:#fff}
+.tw{overflow-x:auto}
+table.t{width:100%;border-collapse:collapse;font-size:13.5px}
+.t th{text-align:left;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#5A6A72;padding:9px 12px;border-bottom:1px solid #C6D6DA;background:#F6F9FA;white-space:nowrap}
+.t th:first-child,.t td:first-child{padding-left:18px}
+.t td:first-child{white-space:nowrap}
+.t td b{white-space:nowrap}
+.t td{padding:10px 12px;border-bottom:1px solid #E6EFF3;vertical-align:middle}
+.t tr:last-child td{border-bottom:0}
+.bar{height:6px;background:#E6EFF3;min-width:70px;flex:1}.bar>i{display:block;height:6px;background:#00353F}
+.li{display:flex;align-items:center;gap:12px;padding:11px 18px;border-bottom:1px solid #E6EFF3}.li:last-child{border-bottom:0}
+.pn.dk .li{border-color:#0F4A56}
+.ai{border:1.5px dashed #F79520;background:#FFFBF5;border-radius:2px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.ait{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#9A4B00}
+.cite{display:inline-flex;font-size:11.5px;font-weight:600;padding:1px 7px;background:#E6EFF3;color:#16323A;text-decoration:none;border-radius:2px}
+.f{width:100%;min-height:40px;padding:8px 12px;border:1px solid #A9C2C8;background:#fff;font:inherit;font-size:14px;color:#16323A;border-radius:2px}
+.lb{display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:700;color:#16323A}
+.fl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sel{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 12px;border:1px solid #C6D6DA;background:#fff;font-size:13px;font-weight:600;border-radius:2px}
+.av{width:28px;height:28px;border-radius:50%;background:#C6D6DA;color:#00353F;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.dock{position:absolute;right:20px;bottom:20px;z-index:5}
+.ph-img{background-size:cover;background-position:center}
+/* ---- flat glass layer ---- */
+.pg{background:radial-gradient(900px 620px at 8% 0%,rgba(247,149,32,.14),transparent 62%),radial-gradient(1000px 760px at 100% 8%,rgba(0,53,63,.16),transparent 60%),radial-gradient(900px 700px at 0% 60%,rgba(124,155,163,.22),transparent 60%),#E6EFF2}
+.side{background:transparent;width:264px;padding:12px 0 12px 12px}
+.pn,.kp{background:rgba(255,255,255,.62);border:1px solid rgba(255,255,255,.8);border-radius:2px;box-shadow:0 1px 2px rgba(0,53,63,.06);-webkit-backdrop-filter:blur(20px) saturate(150%);backdrop-filter:blur(20px) saturate(150%);overflow:hidden}
+.pn.dk{background:rgba(0,53,63,.88);border-color:rgba(255,255,255,.14)}
+.ph{border-bottom:1px solid rgba(0,53,63,.10)}
+.kc{border-right:1px solid rgba(0,53,63,.10)}
+.li{border-bottom:1px solid rgba(0,53,63,.08)}
+.t th{background:rgba(255,255,255,.4);border-bottom:1px solid rgba(0,53,63,.14)}
+.t td{border-bottom:1px solid rgba(0,53,63,.08)}
+.btn{border-radius:2px;background:rgba(255,255,255,.6);border:1px solid rgba(0,53,63,.16);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.btn.p{background:#F79520;border-color:#F79520}
+.btn.d{background:#00353F;border-color:#00353F;color:#fff}
+.sel{border-radius:2px;background:rgba(255,255,255,.55);border:1px solid rgba(0,53,63,.14);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.f{border-radius:2px;background:rgba(255,255,255,.72);border:1px solid rgba(0,53,63,.22)}
+.ai{border-radius:2px;background:rgba(255,250,242,.8);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.tabs{border-bottom:1px solid rgba(0,53,63,.16)}
+@media (prefers-reduced-transparency:reduce){.pn,.kp,.btn,.sel,.ai{-webkit-backdrop-filter:none;backdrop-filter:none;background:#fff}.pn.dk{background:#00353F}}
+@media (max-width:900px){.g{grid-template-columns:minmax(0,1fr)!important}.kp{grid-template-columns:repeat(2,minmax(0,1fr))!important}.side{display:none}}
+</style><div class="pg" style="min-height:844px;flex-direction:column"><header style="background:rgba(0,34,41,.90);color:#fff;padding:14px 16px 16px;margin:8px 8px 0;border-radius:2px;border:1px solid rgba(255,255,255,.2);box-shadow:0 1px 2px rgba(0,53,63,.06);display:flex;flex-direction:column;gap:10px"><div class="fl" style="justify-content:space-between"><b style="font-size:18px">Hi, it's your space</b><span class="av" style="background:#F79520">B</span></div><div style="font-size:13px;color:#A9C2C8">Only you and the adults who look after you can see this.</div></header><main style="flex:1;padding:12px 12px 78px;display:flex;flex-direction:column;gap:10px"><section class="pn" style=""><div class="ph"><h2 class="h2">How are you feeling today?</h2><span style="margin-left:auto;display:flex;gap:6px"></span></div><div class="pb"><div class="fl"><button type="button" class="btn" style="flex:1;min-height:56px;flex-direction:column;gap:2px"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><path d="M9 10h.01M15 10h.01"></path><path d="M8 14c1.2 1.6 2.5 2.2 4 2.2s2.8-.6 4-2.2"></path></svg><span style="font-size:11px">Good</span></button><button type="button" class="btn" style="flex:1;min-height:56px;flex-direction:column;gap:2px"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><path d="M9 10h.01M15 10h.01"></path><path d="M8.5 15h7"></path></svg><span style="font-size:11px">OK</span></button><button type="button" class="btn" style="flex:1;min-height:56px;flex-direction:column;gap:2px"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><path d="M9 10h.01M15 10h.01"></path><path d="M8 16c1.2-1.6 2.5-2.2 4-2.2s2.8.6 4 2.2"></path></svg><span style="font-size:11px">Not great</span></button></div></div></section><section class="pn" style=""><div class="ph"><h2 class="h2">Say something</h2><span style="margin-left:auto;display:flex;gap:6px"></span></div><div class="pb"><textarea class="f" rows="3" placeholder="Tell us what you think, in your own words"></textarea><div class="fl"><button type="button" class="btn"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6v10H9zM5 11a7 7 0 0 0 14 0M12 18v3"></path></svg>Speak</button><button type="button" class="btn p">Send to my key worker</button></div><span class="mu">Your words are saved exactly as you say them.</span></div></section><section class="pn" style=""><div class="ph"><h2 class="h2">My week</h2><span style="margin-left:auto;display:flex;gap:6px"></span></div><div class="li"><div style="flex:1;min-width:0"><div style="font-weight:600">Brother visit</div><div class="mu">Saturday 2pm</div></div><span class="chip c-g">Booked</span></div><div class="li"><div style="flex:1;min-width:0"><div style="font-weight:600">Football</div><div class="mu">Thursday after school</div></div><span class="chip c-n">Club</span></div><div class="li"><div style="flex:1;min-width:0"><div style="font-weight:600">Review meeting</div><div class="mu">Next Tuesday · you can come</div></div><span class="chip c-n">Meeting</span></div></section><section class="pn" style=""><div class="ph"><h2 class="h2">I want to</h2><span style="margin-left:auto;display:flex;gap:6px"></span></div><div class="pb"><div class="fl"><a class="btn s" href="#">Ask for something</a><a class="btn s" href="#">Make a complaint</a><a class="btn s" href="#">Talk to an advocate</a><a class="btn s" href="#">See my plan</a></div></div></section></main><nav aria-label="Tabs" style="position:absolute;left:0;right:0;bottom:8px;margin:0 8px;display:flex;background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.9);border-radius:2px;box-shadow:0 1px 2px rgba(0,53,63,.06);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px)"><a href="#" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0;font-size:10.5px;font-weight:700;text-decoration:none;color:#00353F"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9H3zM9 20v-6h6v6"></path></svg>Home</a><a href="#" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0;font-size:10.5px;font-weight:700;text-decoration:none;color:#5A6A72"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h13v16H5zM9 4v16"></path></svg>My plan</a><a href="#" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0;font-size:10.5px;font-weight:700;text-decoration:none;color:#5A6A72"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"></path></svg>Talk</a><a href="#" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0;font-size:10.5px;font-weight:700;text-decoration:none;color:#5A6A72"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg>Me</a></nav></div></body></html>

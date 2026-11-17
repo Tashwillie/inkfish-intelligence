@@ -1,0 +1,22 @@
+/* DECISION-5: system font stack from the design tokens. No web font. */
+:root {
+  color-scheme: light;
+}
+
+html {
+  background: Canvas;
+  color: CanvasText;
+}
+
+body {
+  margin: 0;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  line-height: 1.45;
+  background: Canvas;
+  color: CanvasText;
+}
+
+main {
+  max-width: 40rem;
+  padding: 2rem;
+}

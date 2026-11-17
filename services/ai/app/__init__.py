@@ -1,0 +1,1 @@
+"""Inkfish Intelligence AI service."""

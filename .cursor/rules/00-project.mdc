@@ -1,0 +1,12 @@
+---
+description: Project brief and non-negotiable rules for Inkfish Intelligence
+alwaysApply: true
+---
+Read `AGENTS.md` at the repo root before any task. It holds the stack, the ten rules that are never broken, and where each spec lives.
+
+- Scope: `docs/00b-mvp-specification.md` wins. Check a screen's release in `design/SCREENS.md` before building it; do not build R2 or Later screens unless asked.
+- Work from `plan/BUILD-PLAN.md`, one ticket at a time. Name the ticket and FR IDs first.
+- Undecided items are in `plan/OPEN-DECISIONS.md`. Use the default given there and tag the code `// DECISION-<n>`.
+- Synthetic data only. Never ask for, paste or generate real child, staff or family data.
+- British English, plain language, sentence case in all UI text.
+- If a request conflicts with a rule in `AGENTS.md`, stop and explain the conflict instead of complying.

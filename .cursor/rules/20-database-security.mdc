@@ -1,0 +1,18 @@
+---
+description: Database, row-level security, encryption, audit and data handling
+globs: apps/api/**, packages/**, **/migrations/**, **/*.sql, **/seed*
+alwaysApply: false
+---
+Source: `docs/08-data-model.md`, `docs/17-information-security-policy.md`, `docs/20-threat-model.md`, ADR-003, ADR-006.
+
+- Every table: `id uuid`, `tenant_id`, `created_at`, `created_by`, and `updated_at` where mutable.
+- Every table has RLS enabled and forced, with policies in the same migration. Commissioner policies join Placement to the user's authority and only expose approved EvidencePack rows.
+- Every request runs in a transaction that sets `app.tenant_id`, `app.user_id`, `app.role`, `app.home_ids`, `app.authority_id` with `set_config(..., true)`. No query runs outside that wrapper. The application DB role is not a superuser and does not bypass RLS.
+- A new table is not done without an automated test proving another tenant, and another authority, cannot read or write it.
+- Signed records: no UPDATE, no DELETE. Amend by inserting a RecordVersion with a reason. `AuditEvent` is append-only; the app role has INSERT and SELECT only.
+- Sensitive child identifiers (legal name, preferred name, date of birth, addresses, relationship names) use application-level envelope encryption with per-tenant keys, with a blind index for exact match (ADR-006). Use the pseudonymous child ID everywhere else, including AI prompts.
+- Emit an AuditEvent for every read and write of child data, with actor type (user, api, mcp, system), client ID and request ID.
+- Never log request bodies or record content. Log IDs. No child data in error messages, analytics events, URLs or query strings.
+- Secrets come from the environment (AWS Secrets Manager in deployed environments). Never commit a secret; never print one.
+- Migrations are backward-compatible (expand, migrate, contract). No destructive migration without a rollback plan.
+- Seeds and fixtures are synthetic and obviously fake.

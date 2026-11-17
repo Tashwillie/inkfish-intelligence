@@ -1,0 +1,15 @@
+---
+description: Testing requirements
+globs: "**/*.test.*, **/*.spec.*, **/e2e/**, packages/rules/**"
+alwaysApply: false
+---
+Source: `docs/13-dev-standards.md` §4, `docs/23-test-strategy-uat.md`.
+
+- Rules engine: every rule has tests with golden fixtures; 80%+ coverage.
+- API: 80%+ coverage; contract tests against the OpenAPI spec.
+- Isolation suite: for every table and endpoint, attempts from another tenant and another authority must fail. This suite is a go-live blocker; never skip or weaken it to make a build pass.
+- Immutability tests: UPDATE and DELETE on signed records and on audit events must fail at the database.
+- Web: component tests, Playwright end-to-end for journeys J1 to J7, axe checks on every page.
+- AI: citation coverage must be 100% on the evaluation set; run it on any prompt or model change.
+- SCORM: conformance tests with a 1.2 and a 2004 package, including resume.
+- Tests use synthetic fixtures only. A failing test is fixed or reported, never deleted.

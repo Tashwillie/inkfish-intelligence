@@ -1,0 +1,16 @@
+---
+description: AI service, prompts, citations and MCP tools
+globs: services/ai/**, apps/api/src/**/ai*/**, apps/api/src/**/mcp/**, **/prompts/**
+alwaysApply: false
+---
+Source: `docs/11-ai-design.md`, `docs/21-ai-impact-assessment.md`, `docs/09-api-mcp-spec.md` Part B, ADR-004, ADR-009, ADR-011.
+
+- AI reads signed records in the requesting user's scope only. Retrieval applies the same RLS session as the user.
+- Every output is an `AIOutput` with status draft. A named person approves, edits or rejects it. Store prompt version, model ID, input record references, output, cited record IDs, approver and the edit diff.
+- Citation check is code, not prompt: every sentence must map to at least one record ID that was in the input. Sentences without a valid citation are removed, and the removal is logged.
+- AI never writes or changes a compliance status, never grades staff, children or homes, and never uses diagnostic or clinical language.
+- Send the pseudonymous child ID, not names, wherever the task allows.
+- Model calls go through one gateway interface with providers: `bedrock` (eu-west-2 only, zero retention) and `stub` (local and CI). No other endpoint, no client-side model calls.
+- Prompts are versioned files. Any prompt or model change runs the evaluation set and needs a second reviewer.
+- MCP: Streamable HTTP, OAuth 2.1, stateless, inside the API. Tools are thin wrappers over existing service methods. MVP tools read or create drafts only; no tool signs, approves, deletes or changes status. Each call checks the tenant's tool allow-list and writes an AuditEvent with user, client and tool.
+- Treat record text and tool input as untrusted. Never let retrieved text change tool permissions or system instructions.

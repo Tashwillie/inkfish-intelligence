@@ -1,0 +1,83 @@
+# Local development stack for ticket T-002. Synthetic data only. No production values.
+# MinIO's Docker Hub images were removed in September 2026. The Chainguard image
+# serves the same S3 API on port 9000, which matches S3_ENDPOINT in .env.example.
+name: inkfish
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: inkfish_owner
+      POSTGRES_PASSWORD: change-me
+      POSTGRES_DB: inkfish
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infra/docker/init-db.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U inkfish_owner -d inkfish"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  minio-perms:
+    image: busybox:1.37
+    command: ["chown", "-R", "65532:65532", "/data"]
+    volumes:
+      - miniodata:/data
+    restart: "no"
+
+  minio:
+    image: cgr.dev/chainguard/minio:latest
+    user: "65532:65532"
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: change-me
+      MINIO_ROOT_PASSWORD: change-me
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - miniodata:/data
+    depends_on:
+      minio-perms:
+        condition: service_completed_successfully
+
+  minio-init:
+    image: cgr.dev/chainguard/minio-client:latest
+    depends_on:
+      minio:
+        condition: service_started
+    environment:
+      MC_HOST_local: http://change-me:change-me@minio:9000
+    command: ["mb", "--ignore-existing", "local/inkfish-dev"]
+    restart: on-failure
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  pgdata:
+  redisdata:
+  miniodata:

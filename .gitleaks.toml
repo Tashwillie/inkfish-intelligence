@@ -1,0 +1,19 @@
+title = "Inkfish Intelligence"
+
+[extend]
+useDefault = true
+
+# Local placeholders in the example env and the dev database script are not secrets.
+# Generated and third-party trees are not part of the source scan.
+[allowlist]
+paths = [
+  '''(^|/)\.env\.example$''',
+  '''(^|/)infra/docker/init-db\.sql$''',
+  '''(^|/)node_modules/''',
+  '''(^|/)\.venv/''',
+  '''(^|/)dist/''',
+  '''(^|/)\.next/''',
+  '''(^|/)coverage/''',
+  '''(^|/)playwright-report/''',
+  '''(^|/)test-results/''',
+]

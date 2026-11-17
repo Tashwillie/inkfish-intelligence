@@ -1,0 +1,3 @@
+# Keep large binaries out of the code index. Open them directly when needed.
+design/screenshots/
+design/assets/*.jpg

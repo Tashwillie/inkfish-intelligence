@@ -1,0 +1,132 @@
+/* Inkfish Intelligence design tokens · Flat Glass (v3)
+   Source of truth for colour, type, spacing and glass surfaces.
+   Values are taken from the approved screens in design/screens.
+   Import once in apps/web (for example in app/globals.css). */
+
+:root {
+  /* Brand (from inkfishcare.com) */
+  --ink-deep: #16323A;        /* body text, headings */
+  --ink-teal: #00353F;        /* brand teal: nav, dark buttons, links, chart lines */
+  --ink-orange: #F79520;      /* brand orange: primary button, accents, AI border. Fill only, never text on light */
+  --ink-night: #00090C;       /* footer, hero base */
+
+  /* Neutrals */
+  --ink-slate: #5A6A72;       /* secondary text */
+  --ink-steel-600: #3E5A61;   /* neutral chip text */
+  --ink-mist: #7C9BA3;        /* muted on dark, placeholder icons */
+  --ink-pale: #A9C2C8;        /* text on dark surfaces, input borders */
+  --ink-line: #C6D6DA;        /* solid hairlines */
+  --ink-steel-100: #E6EFF3;   /* neutral chip, bar track */
+  --ink-steel-50: #EDF3F5;    /* solid page ground (reduced transparency fallback) */
+  --ink-snow: #F6F9FA;        /* table header on solid surfaces */
+  --ink-on-dark: #F2F7F8;     /* text on teal */
+  --white: #FFFFFF;
+
+  /* Text-safe orange */
+  --ink-orange-text: #9A4B00; /* eyebrows, AI labels, link hover */
+
+  /* Status. Always pair colour with a word and the dot. */
+  --status-green-bg: #E3F1EA;  --status-green-fg: #17603F;
+  --status-amber-bg: #FDEBD3;  --status-amber-fg: #8A4A06;
+  --status-red-bg: #FBE4E1;    --status-red-fg: #9F1C14;
+  --status-neutral-bg: #E6EFF3; --status-neutral-fg: #3E5A61;
+
+  /* Type */
+  --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif; /* see plan/OPEN-DECISIONS.md #5 */
+  --text-body: 14px;       --lh-body: 1.45;
+  --text-small: 12.5px;
+  --text-chip: 11.5px;
+  --text-label: 11px;      --ls-label: .08em;   /* uppercase, 700 */
+  --text-eyebrow: 11px;    --ls-eyebrow: .14em; /* uppercase, 700, orange-text, 18x2 orange rule before */
+  --text-h2: 15px;         --lh-h2: 1.3;        /* 700, -.005em */
+  --text-h1: 30px;         --lh-h1: 1.1;        /* 700, -.025em */
+  --text-figure: 26px;                          /* key figures, 700, -.02em */
+  /* Public site */
+  --text-display: 68px;    /* hero H1, line-height 1, -.04em */
+  --text-display-2: 44px;  /* section H2, line-height 1.05, -.035em */
+  --text-lead: 19px;       /* line-height 1.5 */
+
+  /* Space (px) */
+  --space-1: 4px; --space-2: 6px; --space-3: 8px; --space-4: 10px; --space-5: 12px;
+  --space-6: 14px; --space-7: 16px; --space-8: 18px; --space-9: 24px; --space-10: 28px;
+  --page-pad-x: 28px; --page-pad-top: 24px; --page-pad-bottom: 110px; /* bottom clears the AI pop-up */
+  --grid-gap: 18px;
+  --card-head-pad: 14px 18px; --card-body-pad: 16px 18px;
+
+  /* Shape. Flat: square corners everywhere except true circles. */
+  --radius: 2px;
+  --radius-round: 50%;     /* avatars, top-bar icon buttons, status dots */
+
+  /* Sizes */
+  --nav-width: 248px;      /* inside a 264px column with 12px inset */
+  --topbar-height: 56px;
+  --control-height: 40px;  --control-height-sm: 32px; --filter-height: 36px;
+  --dock-width: 384px;     --dock-height: 580px;
+
+  /* Glass surfaces */
+  --glass-card: rgba(255,255,255,.62);
+  --glass-card-border: rgba(255,255,255,.8);
+  --glass-card-blur: blur(20px) saturate(150%);
+  --glass-card-dark: rgba(0,53,63,.88);
+  --glass-topbar: rgba(255,255,255,.61);
+  --glass-topbar-blur: blur(22px) saturate(170%);
+  --glass-nav: rgba(0,53,63,.9);
+  --glass-nav-border: rgba(255,255,255,.16);
+  --glass-nav-blur: blur(24px) saturate(160%);
+  --glass-nav-active: rgba(255,255,255,.16);   /* plus inset 3px 0 0 var(--ink-orange) */
+  --glass-button: rgba(255,255,255,.6);
+  --glass-button-border: rgba(0,53,63,.16);
+  --glass-control-blur: blur(12px);
+  --glass-input: rgba(255,255,255,.72);
+  --glass-input-border: rgba(0,53,63,.22);
+  --glass-ai: rgba(255,250,242,.8);            /* AI draft block: 1.5px dashed var(--ink-orange) */
+  --glass-ai-blur: blur(14px);
+  --glass-dock: rgba(255,255,255,.68);
+  --glass-dock-blur: blur(28px) saturate(180%);
+  --glass-table-head: rgba(255,255,255,.4);
+  --hairline: rgba(0,53,63,.10);
+  --hairline-row: rgba(0,53,63,.08);
+  --hairline-strong: rgba(0,53,63,.16);
+
+  /* Elevation. Flat: one hairline shadow; only the AI pop-up floats. */
+  --shadow-flat: 0 1px 2px rgba(0,53,63,.06);
+  --shadow-dock: 0 30px 70px rgba(0,53,63,.32);
+  --shadow-dock-pill: 0 18px 40px rgba(0,53,63,.38);
+
+  /* Page ground behind the glass (app pages) */
+  --page-ground:
+    radial-gradient(900px 620px at 8% 0%, rgba(247,149,32,.14), transparent 62%),
+    radial-gradient(1000px 760px at 100% 8%, rgba(0,53,63,.16), transparent 60%),
+    radial-gradient(900px 700px at 0% 60%, rgba(124,155,163,.22), transparent 60%),
+    #E6EFF2;
+
+  /* Charts */
+  --chart-line: #00353F; --chart-accent: #F79520; --chart-grid: #E6EFF3; --chart-area: rgba(0,53,63,.07);
+}
+
+/* Surface recipes. Use as-is or map to components. */
+.surface-card {
+  background: var(--glass-card); border: 1px solid var(--glass-card-border); border-radius: var(--radius);
+  box-shadow: var(--shadow-flat); -webkit-backdrop-filter: var(--glass-card-blur); backdrop-filter: var(--glass-card-blur);
+}
+.surface-card-dark { background: var(--glass-card-dark); border: 1px solid rgba(255,255,255,.14); color: var(--ink-on-dark); }
+.surface-nav {
+  background: var(--glass-nav); border: 1px solid var(--glass-nav-border); border-radius: var(--radius);
+  -webkit-backdrop-filter: var(--glass-nav-blur); backdrop-filter: var(--glass-nav-blur);
+}
+.surface-ai { background: var(--glass-ai); border: 1.5px dashed var(--ink-orange); border-radius: var(--radius);
+  -webkit-backdrop-filter: var(--glass-ai-blur); backdrop-filter: var(--glass-ai-blur); }
+
+/* Accessibility fallbacks: required */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass-card: #fff; --glass-topbar: #fff; --glass-button: #fff; --glass-input: #fff;
+    --glass-ai: #FFFBF5; --glass-dock: #fff; --glass-nav: #00353F; --glass-card-dark: #00353F;
+    --glass-table-head: #F6F9FA; --page-ground: #EDF3F5;
+    --glass-card-blur: none; --glass-topbar-blur: none; --glass-nav-blur: none;
+    --glass-control-blur: none; --glass-ai-blur: none; --glass-dock-blur: none;
+  }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root { --glass-card: rgba(255,255,255,.94); --glass-topbar: rgba(255,255,255,.94); --glass-dock: rgba(255,255,255,.97); }
+}
