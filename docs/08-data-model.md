@@ -79,21 +79,23 @@ erDiagram
 
 | Entity | Key fields |
 |---|---|
-| StaffMember | user_id, home_ids[], role, start_date, leave_date, dbs_number_ref (enc), dbs_issue_date, dbs_update_service |
+| StaffMember | user_id, home_ids[], role, start_date, leave_date, dbs_issue_date, dbs_update_service (DECISION-11: no certificate number; DECISION-25: `home_ids`) |
 | Qualification | staff_id, type (L3, L5, other), status, due_by, achieved_at, evidence_file |
-| Supervision | staff_id, supervisor_id, held_at, next_due, notes (enc) |
-| Shift | home_id, staff_id, start, end, source (CSV/integration) |
-| Task, LeaveRequest | owner, due, status |
+| Supervision | staff_id, supervisor_id, held_at, next_due, notes_enc |
+| Shift (`staff_shift`) | home_id, staff_id, starts_at, ends_at, source (csv/integration/manual) |
+| Task (`staff_task`) | owner_user_id, home_id, due_at, status (DECISION-22) |
+| LeaveRequest | staff_id, starts_on, ends_on, status, reason |
+| DataImport | type (staff/training/children/historic_records), status, report jsonb, staged_rows jsonb; nothing live until confirmed (FR-INT-3) |
 
 ## 7. Learning
 
 | Entity | Key fields |
 |---|---|
-| Course | title, category, mandatory_for_roles[], refresher_months, provider |
-| Package | course_id, scorm_version (1.2/2004), manifest (jsonb), s3_prefix, validated_at |
-| Assignment | course_id, assignee (user/role/home), due_at, assigned_by, reason (e.g. incident) |
-| Attempt | assignment_id, user_id, cmi_data (jsonb), completion_status, success_status, score, total_time, bookmark, started_at, completed_at |
-| Certificate | attempt_id, issued_at, expires_at, file |
+| Course | title, category (safeguarding/…/induction/other), mandatory_for_roles[], refresher_months, provider, status |
+| CoursePackage | course_id, scorm_version (1.2/2004), manifest (jsonb), s3_prefix, validated_at |
+| CourseAssignment | course_id, assignee_type (user/role/home) + one of assignee_user_id / assignee_role / assignee_home_id, due_at, assigned_by, reason |
+| CourseAttempt | assignment_id, package_id, user_id, cmi_data (jsonb), completion_status, success_status, score, total_time, bookmark, started_at, completed_at |
+| Certificate | attempt_id (unique), issued_at, expires_at, file_key |
 
 ## 8. Framework data (versioned)
 

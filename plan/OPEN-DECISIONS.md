@@ -23,7 +23,12 @@ The defaults are proposals, not agreed decisions. Confirm or change each one and
 | 8 | Shared-tablet session model and encryption of offline drafts | Each person signs in as themselves; short idle lock; drafts encrypted on the device. Needs a security review before build | T-026 | doc 07, doc 04 |
 | 9 | Digital MAR without barcode or NFC. Needs clinical risk review and RI sign-off | Build behind a feature flag, off in production until signed off | T-029 | ADR-014 (proposed) |
 | 10 | JSON Schemas for each record type, to be co-designed with the RI | Draft from the fields shown in the screens, then review with the RI before Gate 2 | T-021 | doc 08 |
-| 11 | DBS: store the certificate number, or only issue date and update-service status | Issue date and update-service status only | T-040 | doc 08 |
+| 21 | House-level handover while `care_record.child_id` is required | Anchor the row on the first current child in the home; body stays house-level. Revisit when house records are modelled | T-032 | doc 08 |
+| 22 | Task table before full workforce schema (T-040) | Ship a minimal `staff_task` now for U3; T-040 expands StaffMember, Shift and LeaveRequest | T-032 | doc 08 §6 |
+| 23 | PDF engine for record export (FR-REC-10) | Server-side pdfkit in the API (no headless browser, no non-UK CDN). Reports UI remains T-077 | T-033 | doc 04 F1 |
+| 24 | Quick Log voice tidy before AI service (FR-REC-5) | Browser Web Speech API (en-GB) plus local light tidy and keyword Quality Standard hints; staff always confirm. Bedrock tidy arrives with T-070+ | T-034 | doc 11 |
+| 11 | DBS: store the certificate number, or only issue date and update-service status | Issue date and update-service status only (no `dbs_number_ref`) | T-040 | doc 08 |
+| 25 | StaffMember multi-home modelling | `home_ids uuid[]` with RLS via `unnest` + `inkfish_home_in_scope`; RoleAssignment stays the auth source of truth | T-040 | doc 08 §6 |
 | 12 | Reg 44 independent visitor sign-in role in the MVP? | R2. MVP lets the manager log visits and reports and tracks recommendations as actions | T-066 | doc 04, FR-ACC-4 |
 | 13 | Level 3 and Level 5 qualification timescales: check against current regulations | Level 3 within 2 years and Level 5 within 3 years (from 00b), held as editable framework data and marked unverified | T-054 | doc 04 |
 | 14 | Claude Sonnet 4.6 and an embedding model available in-region in eu-west-2, with zero retention confirmed | Build against the gateway with the stub provider; switch on Bedrock when confirmed | T-070, T-071 | doc 07, doc 11 |

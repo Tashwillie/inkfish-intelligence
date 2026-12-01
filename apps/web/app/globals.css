@@ -1,22 +1,68 @@
-/* DECISION-5: system font stack from the design tokens. No web font. */
-:root {
-  color-scheme: light;
-}
+@import "tailwindcss";
+@import "../../../design/tokens/tokens.css";
+@import "../../../design/tokens/tailwind-theme.css";
 
+/* DECISION-5: system font stack from the design tokens. No web font. */
 html {
-  background: Canvas;
-  color: CanvasText;
+  color-scheme: light;
+  background: var(--page-ground);
+  color: var(--ink-deep);
 }
 
 body {
   margin: 0;
-  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-  line-height: 1.45;
-  background: Canvas;
-  color: CanvasText;
+  min-height: 100vh;
+  background: var(--page-ground);
+  color: var(--ink-deep);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
+}
+
+h1 {
+  margin: 0 0 var(--space-5);
+  font-size: var(--text-h1);
+  line-height: var(--lh-h1);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+p {
+  margin: 0;
 }
 
 main {
-  max-width: 40rem;
-  padding: 2rem;
+  padding: var(--page-pad-top) var(--page-pad-x) var(--page-pad-bottom);
+}
+
+/* T-034. NFR-9. Phone and tablet-portrait spacing and 44px touch targets. */
+@media (max-width: 900px) {
+  :root {
+    --page-pad-x: 16px;
+    --page-pad-bottom: 160px;
+    --control-height: 44px;
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    min-height: 44px;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink-teal);
+  outline-offset: 2px;
+}
+
+[data-surface="dark"]:focus-visible {
+  outline-color: var(--ink-orange);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
 }

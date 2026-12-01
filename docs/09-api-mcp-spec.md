@@ -26,15 +26,29 @@ The OpenAPI 3.1 file generated from the NestJS code is the binding contract. Thi
 
 | Resource | Endpoints | Scope | Notes |
 |---|---|---|---|
-| Homes | `GET /homes`, `GET /homes/{id}` | `homes:read` | |
+| Homes | `GET /homes`, `GET /homes/{id}`, `GET /homes/{id}/board` | `homes:read` / App session | House dashboard board for tablet landscape (NFR-9 / S4); live counts only |
 | Children | `GET /children`, `GET /children/{id}` | `children:read` | Pseudonymous ID by default; identifiers need `children:identifiers` |
-| Records | `GET /records`, `GET /records/{id}`, `POST /records` (creates **draft**), `GET /records/{id}/versions` | `records:read` / `records:write` | API cannot sign records; signing happens in the app |
+| Records | `GET /records`, `GET /records/{id}`, `POST /records` (creates **draft**), `GET /records/{id}/versions`, `GET /records/{id}/pdf` | `records:read` / `records:write` / App session | PDF export of a care record (FR-REC-10, DECISION-23 pdfkit); `application/pdf` attachment; draft/in-review watermark; audit `read`; signing stays in the app. Web proxy: `GET /exports/records/{id}/pdf` |
+| Incidents | `GET /incidents`, `GET /incidents/{id}`, `POST /incidents`, `PUT /incidents/{id}`, `POST .../submit`, `POST .../sign`, `POST .../notifications` | App session (Bearer) | Incident, physical intervention and missing episode care records; Reg 40 notification trail |
+| Missing | `GET /missing`, `GET /missing/{id}`, `POST /missing`, `POST .../steps`, `POST .../updates`, `POST .../return`, `PUT .../police-pack`, `POST .../sign` | App session (Bearer) | Live missing-from-care episode protocol and return-home interview |
+| Medication | `GET /medication`, `POST /medication` | App session (Bearer) | Digital MAR board and dual-signature administration (feature-flagged; ADR-014 / DECISION-9) |
+| Health & education | `GET /health-education`, `GET /health-education/{id}`, `POST /health-education`, `PUT ...`, `POST .../submit`, `POST .../sign` | App session (Bearer) | Health and education care notes |
+| Key work | `GET /key-work`, `GET /key-work/{id}`, `POST /key-work`, `PUT ...`, `POST .../submit`, `POST .../sign` | App session (Bearer) | Key work, family time and voice of the child |
+| Safeguarding | `GET /safeguarding`, `GET /safeguarding/{id}`, `POST /safeguarding`, `PUT ...`, `POST .../submit`, `POST .../sign`, `POST .../flags`, `POST .../flags/{id}/acknowledge` | App session (Bearer) | Concerns and complaints; named-person flags (FR-REC-9) |
+| My shift | `GET /shift` | App session (Bearer) | RSW / shift lead board for the current day |
+| Handover | `GET /handover`, `GET /handover/{id}`, `POST /handover`, `PUT ...`, `POST .../submit`, `POST .../sign` | App session (Bearer) | Shift handover and sign-off (FR-REC-7) |
+| Tasks | `GET /tasks`, `POST /tasks`, `POST /tasks/{id}/complete` | App session (Bearer) | Staff tasks and alerts (DECISION-22) |
 | Chronology | `GET /children/{id}/chronology?from=&to=` | `records:read` | |
-| Staff | `GET /staff`, `POST /staff/import` (CSV) | `staff:read` / `staff:write` | |
-| Training | `GET /training/matrix`, `GET /courses`, `POST /assignments`, `POST /completions` (external training) | `training:*` | |
+| Staff | `GET /staff`, `GET /staff/{id}` | `staff:read` / App session | List and profile (FR-WF-1); staff CSV import is via `/imports` (T-044) |
+| Supervision | `GET /supervision`, `GET /supervision/{id}`, `POST /supervision`, `PUT /supervision/{id}` | App session | Schedule and encrypted notes (FR-WF-1); notes use DECISION-7 field encryption |
+| Rota & leave | `GET /rota`, `POST /rota/shifts`, `POST /rota/import`, `POST /leave`, `POST /leave/{id}/{decision}` | App session | Week board, leave, CSV import (I5: email,home,starts_at,ends_at); no optimisation |
+| Courses | `GET /courses`, `POST /courses`, `POST /courses/{id}/packages`, `POST /courses/packages/{id}/launch-url`, `GET /courses/packages/{id}/files/*` | App session (managers); signed query for file delivery | Catalogue and SCORM 1.2/2004 upload with manifest validation (FR-LMS-1 / FR-LMS-3) |
+| My learning | `GET /learning`, `POST /learning/attempts`, `GET /learning/attempts/{id}`, `POST /learning/attempts/{id}/cmi` | App session (learners) | Board with due dates, start/resume attempt, CMI commit and bookmark (FR-LMS-2) |
+| Assignments | `GET /learning/assignments`, `POST /learning/assignments`, `POST /learning/reminders/run` | App session (managers) | Assign by role, home or person; due date or course refresher interval; in-app task and queued email (FR-LMS-4, DECISION-15) |
+| Training | `GET /training/matrix`, `POST /completions` (external training) | `training:*` | Matrix and certificates land in T-054 |
 | Compliance | `GET /compliance/status?scope=home|child&id=`, `GET /actions` | `compliance:read` | Includes rule, regulation ref and evidence IDs |
 | Evidence packs | `GET /evidence-packs`, `GET /evidence-packs/{id}` | `evidence:read` | Approved packs only |
-| Imports | `POST /imports` (CSV), `GET /imports/{id}` (validation report) | `imports:write` | Nothing written until validation passes and is confirmed |
+| Imports | `GET /imports`, `POST /imports`, `GET /imports/{id}`, `POST /imports/{id}/confirm` | App session | Staff, training, children, historic_records; nothing written until confirm (FR-WF-3 / FR-INT-3) |
 | Webhooks | `GET/POST/DELETE /webhooks` | `webhooks:manage` | Tenant Admin |
 
 ### A3 Webhooks

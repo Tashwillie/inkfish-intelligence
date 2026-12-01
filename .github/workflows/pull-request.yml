@@ -56,6 +56,21 @@ jobs:
   test:
     name: Unit tests
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: inkfish_owner
+          POSTGRES_PASSWORD: change-me
+          POSTGRES_DB: inkfish
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U inkfish_owner -d inkfish"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    # The isolation test reads the local database URLs from .env.example.
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -69,6 +84,34 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: python -m pip install -e "./services/ai[dev]"
       - run: pnpm test
+
+  isolation:
+    name: Isolation
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: inkfish_owner
+          POSTGRES_PASSWORD: change-me
+          POSTGRES_DB: inkfish
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U inkfish_owner -d inkfish"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    # The harness reads the local database URLs from .env.example.
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @inkfish/api test:isolation
 
   secret-scan:
     name: Secret scan
