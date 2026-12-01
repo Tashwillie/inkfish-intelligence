@@ -80,6 +80,7 @@ export type AppPage =
   | "standard_detail"
   | "actions"
   | "reg44"
+  | "reg45"
   | "ai_drafts"
   | "my_learning";
 
@@ -198,6 +199,7 @@ export function canOpenPage(actor: AccessActor, page: AppPage, homeId?: string):
     page === "standard_detail" ||
     page === "actions" ||
     page === "reg44" ||
+    page === "reg45" ||
     page === "ai_drafts"
   ) {
     return actor.role === "registered_manager" || actor.role === "responsible_individual";
@@ -578,6 +580,7 @@ function pagePath(page: AppPage): string {
   if (page === "readiness" || page === "standard_detail") return "/quality";
   if (page === "actions") return "/actions";
   if (page === "reg44") return "/quality/reg44";
+  if (page === "reg45") return "/quality/reg45";
   if (page === "ai_drafts") return "/ai/drafts";
   if (page === "group") return "/group";
   if (page === "portal") return "/portal";

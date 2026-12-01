@@ -19,6 +19,7 @@ import {
   type RequestDb,
 } from "../tenancy/public";
 import { createDraft, decideDraft, DraftValidationError, listDrafts } from "./drafts";
+import { createReg45Draft } from "./reg45";
 import { createSummaryDraft, type SummaryKind } from "./summaries";
 
 @Controller("ai/drafts")
@@ -33,6 +34,23 @@ export class AiDraftsController {
       await writeAudit(db, actor, "read", "ai_output", actor.tenantId);
       return { drafts };
     });
+  }
+
+  @Post("reg45")
+  async reg45(@Req() request: AuditRequest, @Body() body: unknown) {
+    const actor = requiredActor(request);
+    if (!body || typeof body !== "object") throw new BadRequestException("Choose a home.");
+    const homeId = (body as Record<string, unknown>).homeId;
+    if (typeof homeId !== "string") throw new BadRequestException("Choose a home.");
+    try {
+      return await withRequestContext(actor, async (db) => {
+        const saved = await createReg45Draft(db, actor, homeId);
+        await writeAudit(db, actor, "write", "ai_output", saved.id);
+        return saved;
+      });
+    } catch (error) {
+      throw mapError(error);
+    }
   }
 
   @Post("summaries")
