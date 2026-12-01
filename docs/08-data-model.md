@@ -124,8 +124,8 @@ erDiagram
 | Entity | Key fields |
 |---|---|
 | AIOutput | type, prompt_version, model_id, input_refs[], output, cited_record_ids[], status (draft/approved/rejected/published), approver_id, approved_at, edit_diff |
-| EvidencePack | child_id, period, contents (jsonb refs), approved_by, approved_at, shared_with_authority_id |
-| CommissionerRequest | evidence_pack_id, authority_user_id, message, status |
+| EvidencePack | child_id, period_start, period_end, contents (jsonb refs), status (draft/approved), approved_by, approved_at, shared_with_authority_id | A commissioner sees a row only when it is approved, shared with their authority, and `inkfish_can_see_child` is true |
+| CommissionerRequest | evidence_pack_id, authority_id, author_id, message, status (open/answered) | Visible only when the pack is visible |
 | ApiClient | name, client_id, scopes[], tenant_id, created_by |
 | WebhookSubscription | url, events[], secret_ref, active |
 | OutboxEvent | type, payload, status, attempts, next_attempt_at |

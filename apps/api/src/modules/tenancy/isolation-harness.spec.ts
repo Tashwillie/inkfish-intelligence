@@ -84,6 +84,11 @@ const ids = {
   embeddingOther: "00000000-0000-4000-8000-000000000e62",
   aiOutputNorth: "00000000-0000-4000-8000-000000000e71",
   aiOutputOther: "00000000-0000-4000-8000-000000000e72",
+  evidencePackApproved: "00000000-0000-4000-8000-000000000e81",
+  evidencePackDraft: "00000000-0000-4000-8000-000000000e82",
+  evidencePackOther: "00000000-0000-4000-8000-000000000e83",
+  commissionerRequestNorth: "00000000-0000-4000-8000-000000000e84",
+  commissionerRequestOther: "00000000-0000-4000-8000-000000000e85",
   childNorth: "00000000-0000-4000-8000-000000000181",
   childOther: "00000000-0000-4000-8000-000000000182",
   placementNorth: "00000000-0000-4000-8000-000000000183",
@@ -159,6 +164,8 @@ const smuggled = {
   reg44_recommendation: "00000000-0000-4000-8000-000000000e56",
   record_embedding: "00000000-0000-4000-8000-000000000e63",
   ai_output: "00000000-0000-4000-8000-000000000e73",
+  evidence_pack: "00000000-0000-4000-8000-000000000e86",
+  commissioner_request: "00000000-0000-4000-8000-000000000e87",
   framework: "00000000-0000-4000-8000-000000000e11",
   regulation_ref: "00000000-0000-4000-8000-000000000e12",
   quality_standard: "00000000-0000-4000-8000-000000000e13",
@@ -423,6 +430,16 @@ const visible = {
   ai_output: {
     wide: [ids.aiOutputNorth],
     north: [],
+    south: [],
+  },
+  evidence_pack: {
+    wide: [ids.evidencePackApproved, ids.evidencePackDraft],
+    north: [ids.evidencePackApproved],
+    south: [],
+  },
+  commissioner_request: {
+    wide: [ids.commissionerRequestNorth],
+    north: [ids.commissionerRequestNorth],
     south: [],
   },
 } as const;
@@ -1128,6 +1145,47 @@ describe("isolation attempts", () => {
       ],
     );
     await owner.query(
+      `INSERT INTO evidence_pack (
+        id, tenant_id, child_id, period_start, period_end, contents, status,
+        approved_by, approved_at, shared_with_authority_id, created_by
+      ) VALUES
+        ($1, $4, $6, '2026-06-01', '2026-11-30', '[]'::jsonb, 'approved', $8, '2026-12-01T09:00:00Z', $10, $8),
+        ($2, $4, $6, '2026-06-01', '2026-11-30', '[]'::jsonb, 'draft', NULL, NULL, NULL, $8),
+        ($3, $5, $7, '2026-06-01', '2026-11-30', '[]'::jsonb, 'approved', $9, '2026-12-01T09:00:00Z', $11, $9)`,
+      [
+        ids.evidencePackApproved,
+        ids.evidencePackDraft,
+        ids.evidencePackOther,
+        ids.tenantA,
+        ids.tenantB,
+        ids.childNorth,
+        ids.childOther,
+        ids.userRi,
+        ids.userOther,
+        ids.authorityNorth,
+        ids.authorityOther,
+      ],
+    );
+    await owner.query(
+      `INSERT INTO commissioner_request (
+        id, tenant_id, evidence_pack_id, authority_id, author_id, message, status, created_by
+      ) VALUES
+        ($1, $3, $5, $7, $9, 'Please confirm the pack is the agreed set.', 'open', $9),
+        ($2, $4, $6, $8, $10, 'Please confirm the pack is the agreed set.', 'open', $10)`,
+      [
+        ids.commissionerRequestNorth,
+        ids.commissionerRequestOther,
+        ids.tenantA,
+        ids.tenantB,
+        ids.evidencePackApproved,
+        ids.evidencePackOther,
+        ids.authorityNorth,
+        ids.authorityOther,
+        ids.userNorth,
+        ids.userOther,
+      ],
+    );
+    await owner.query(
       `INSERT INTO framework (id, tenant_id, code, version, title, status, effective_from) VALUES
         ($1, $3, 'TEST-FW', 1, 'North framework', 'active', '2026-04-01'),
         ($2, $4, 'TEST-FW', 1, 'Other framework', 'active', '2026-04-01')`,
@@ -1676,6 +1734,28 @@ describe("isolation attempts", () => {
           'draft',
           ${ids.userOther}::uuid
         )`,
+      evidence_pack: Prisma.sql`INSERT INTO evidence_pack
+        (id, tenant_id, child_id, period_start, period_end, status, created_by)
+        VALUES (
+          ${smuggled.evidence_pack}::uuid,
+          ${ids.tenantB}::uuid,
+          ${ids.childOther}::uuid,
+          '2026-06-01'::date,
+          '2026-11-30'::date,
+          'draft',
+          ${ids.userOther}::uuid
+        )`,
+      commissioner_request: Prisma.sql`INSERT INTO commissioner_request
+        (id, tenant_id, evidence_pack_id, authority_id, author_id, message, created_by)
+        VALUES (
+          ${smuggled.commissioner_request}::uuid,
+          ${ids.tenantB}::uuid,
+          ${ids.evidencePackOther}::uuid,
+          ${ids.authorityOther}::uuid,
+          ${ids.userOther}::uuid,
+          'Smuggled request',
+          ${ids.userOther}::uuid
+        )`,
     };
     const discovered = await forcedTables(owner);
     expect(missingCoverage(discovered, Object.keys(writes))).toEqual([]);
@@ -1773,6 +1853,14 @@ async function deleteFixtures(owner: Client) {
   await owner.query("DELETE FROM record_embedding WHERE tenant_id = ANY($1::uuid[]) OR id = $2", [
     tenants,
     smuggled.record_embedding,
+  ]);
+  await owner.query("DELETE FROM commissioner_request WHERE tenant_id = ANY($1::uuid[]) OR id = $2", [
+    tenants,
+    smuggled.commissioner_request,
+  ]);
+  await owner.query("DELETE FROM evidence_pack WHERE tenant_id = ANY($1::uuid[]) OR id = $2", [
+    tenants,
+    smuggled.evidence_pack,
   ]);
   await owner.query("DELETE FROM ai_output WHERE tenant_id = ANY($1::uuid[]) OR id = $2", [
     tenants,

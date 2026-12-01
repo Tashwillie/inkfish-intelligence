@@ -66,6 +66,8 @@ model Tenant {
   reg44Recommendations    Reg44Recommendation[]
   recordEmbeddings        RecordEmbedding[]
   aiOutputs               AiOutput[]
+  evidencePacks           EvidencePack[]
+  commissionerRequests    CommissionerRequest[]
 
   @@map("tenant")
 }
@@ -91,6 +93,8 @@ model User {
   complianceActions    ComplianceAction[]
   reg44Recommendations Reg44Recommendation[]
   approvedAiOutputs    AiOutput[]             @relation("AiOutputApprover")
+  approvedEvidencePacks EvidencePack[]        @relation("EvidencePackApprover")
+  commissionerRequests  CommissionerRequest[] @relation("CommissionerRequestAuthor")
 
   @@unique([tenantId, email])
   @@index([tenantId])
@@ -139,6 +143,8 @@ model Authority {
   tenant     Tenant                  @relation(fields: [tenantId], references: [id])
   agreements DataSharingAgreement[]
   placements Placement[]
+  sharedEvidencePacks EvidencePack[]
+  commissionerRequests CommissionerRequest[]
 
   @@unique([tenantId, laCode])
   @@unique([tenantId, id])
@@ -228,6 +234,7 @@ model Child {
   careRecords   CareRecord[]
   staffTasks       StaffTask[]
   recordEmbeddings RecordEmbedding[]
+  evidencePacks    EvidencePack[]
 
   @@unique([tenantId, pseudonymousId])
   @@index([tenantId, homeId])
@@ -379,6 +386,54 @@ model AiOutput {
   @@index([tenantId, status, createdAt(sort: Desc)])
   @@index([tenantId, homeId])
   @@map("ai_output")
+}
+
+// T-080. FR-COM-1 / FR-COM-2. Commissioners see approved, shared packs only.
+model EvidencePack {
+  id                    String    @id @db.Uuid
+  tenantId              String    @map("tenant_id") @db.Uuid
+  childId               String    @map("child_id") @db.Uuid
+  periodStart           DateTime  @map("period_start") @db.Date
+  periodEnd             DateTime  @map("period_end") @db.Date
+  contents              Json      @default("[]")
+  status                String    @default("draft")
+  approvedBy            String?   @map("approved_by") @db.Uuid
+  approvedAt            DateTime? @map("approved_at") @db.Timestamptz(6)
+  sharedWithAuthorityId String?   @map("shared_with_authority_id") @db.Uuid
+  createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy             String?   @map("created_by") @db.Uuid
+  updatedAt             DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant               Tenant                 @relation(fields: [tenantId], references: [id])
+  child                Child                  @relation(fields: [childId], references: [id])
+  approver             User?                  @relation("EvidencePackApprover", fields: [approvedBy], references: [id])
+  sharedWithAuthority  Authority?             @relation(fields: [tenantId, sharedWithAuthorityId], references: [tenantId, id])
+  requests             CommissionerRequest[]
+
+  @@index([tenantId, childId])
+  @@index([tenantId, sharedWithAuthorityId])
+  @@map("evidence_pack")
+}
+
+model CommissionerRequest {
+  id             String   @id @db.Uuid
+  tenantId       String   @map("tenant_id") @db.Uuid
+  evidencePackId String   @map("evidence_pack_id") @db.Uuid
+  authorityId    String   @map("authority_id") @db.Uuid
+  authorId       String   @map("author_id") @db.Uuid
+  message        String
+  status         String   @default("open")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy      String?  @map("created_by") @db.Uuid
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant    Tenant       @relation(fields: [tenantId], references: [id])
+  pack      EvidencePack @relation(fields: [evidencePackId], references: [id])
+  authority Authority    @relation(fields: [tenantId, authorityId], references: [tenantId, id])
+  author    User         @relation("CommissionerRequestAuthor", fields: [authorId], references: [id])
+
+  @@index([tenantId, evidencePackId])
+  @@map("commissioner_request")
 }
 
 // T-027. FR-REC-9 / Reg 40 trail. Append-only except acknowledgement.

@@ -59,7 +59,7 @@ T-077,M7,"Phase 3 AI, portal, MCP",One-click reports with PDF export,A2 Reports,
 T-078,M7,"Phase 3 AI, portal, MCP","AI pop-up live on every page with page context, suggested prompts and all states",X3 Inkfish AI pop-up; S3 Inkfish AI states,design/screens/AIDock.html; design/screens/AIStates.html,"FR-AI-2, FR-AI-3",27 §5,Done
 T-079,M7,"Phase 3 AI, portal, MCP",Ask the records: cited answers in the AI workspace (should-have),Q7 Ask Inkfish AI,design/screens/AskAI.html,FR-AI-6,11 §3,Done
 T-07A,M7,"Phase 3 AI, portal, MCP",Evaluation set and run on every prompt or model change,,,NFR-13,"11, 21",Done
-T-080,M8,"Phase 3 AI, portal, MCP","Schema: EvidencePack, CommissionerRequest; commissioner RLS policies through Placement and Authority",,,"FR-COM-1, FR-COM-2","08 §10, 07 §4",To do
+T-080,M8,"Phase 3 AI, portal, MCP","Schema: EvidencePack, CommissionerRequest; commissioner RLS policies through Placement and Authority",,,"FR-COM-1, FR-COM-2","08 §10, 07 §4",Done
 T-081,M8,"Phase 3 AI, portal, MCP","Evidence packs: build, review, approve and share",A1 Evidence packs,design/screens/EvidencePacks.html,FR-COM-1,03 J5,To do
 T-082,M8,"Phase 3 AI, portal, MCP",Data sharing agreement gate and commissioner access management,K4 Agreements & access,design/screens/CommAgreements.html,FR-COM-4,15,To do
 T-083,M8,"Phase 3 AI, portal, MCP",Commissioner overview and child evidence pack,K1 Commissioner overview; K2 Child evidence pack,design/screens/CommDashboard.html; design/screens/CommChildPack.html,"FR-COM-2, FR-COM-3",04 F6,To do
