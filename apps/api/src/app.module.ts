@@ -4,6 +4,7 @@ import { AuditInterceptor } from "./modules/audit/public";
 import { AiModule } from "./modules/ai-gateway/ai.module";
 import { CareModule } from "./modules/care/care.module";
 import { ComplianceModule } from "./modules/compliance/compliance.module";
+import { EvidenceModule } from "./modules/evidence/evidence.module";
 import { ChildModule } from "./modules/child/child.module";
 import { HealthModule } from "./health/health.module";
 import { IntegrationModule } from "./modules/integration/integration.module";
@@ -19,6 +20,7 @@ import { WorkforceModule } from "./modules/workforce/workforce.module";
     CareModule,
     AiModule,
     ComplianceModule,
+    EvidenceModule,
     WorkforceModule,
     IntegrationModule,
     LearningModule,
