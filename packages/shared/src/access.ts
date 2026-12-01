@@ -309,6 +309,12 @@ export function pageCopy(actor: AccessActor, page: AppPage, homeId?: string): Pa
         "Mandatory training by role. A pass issues a certificate. Expiry turns amber within 30 days, then red. Level 3 and Level 5 timescales are editable and not yet verified.",
     };
   }
+  if (page === "reg45") {
+    return {
+      title: "Reg 45 review",
+      summary: "A first draft by Quality Standard. Each evidence sentence names its source records.",
+    };
+  }
   if (page === "ai_drafts") {
     return {
       title: "AI drafts",
