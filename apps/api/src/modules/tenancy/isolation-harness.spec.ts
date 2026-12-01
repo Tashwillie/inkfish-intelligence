@@ -103,6 +103,8 @@ const ids = {
   outboxOther: "00000000-0000-4000-8000-000000000ea4",
   mcpAllowNorth: "00000000-0000-4000-8000-000000000eb1",
   mcpAllowOther: "00000000-0000-4000-8000-000000000eb2",
+  emailNorth: "00000000-0000-4000-8000-000000000ec1",
+  emailOther: "00000000-0000-4000-8000-000000000ec2",
   childNorth: "00000000-0000-4000-8000-000000000181",
   childOther: "00000000-0000-4000-8000-000000000182",
   placementNorth: "00000000-0000-4000-8000-000000000183",
@@ -187,6 +189,7 @@ const smuggled = {
   webhook_subscription: "00000000-0000-4000-8000-000000000ea5",
   outbox_event: "00000000-0000-4000-8000-000000000ea6",
   mcp_allow: "00000000-0000-4000-8000-000000000eb3",
+  email_message: "00000000-0000-4000-8000-000000000ec3",
   framework: "00000000-0000-4000-8000-000000000e11",
   regulation_ref: "00000000-0000-4000-8000-000000000e12",
   quality_standard: "00000000-0000-4000-8000-000000000e13",
@@ -495,6 +498,11 @@ const visible = {
   },
   mcp_allow: {
     wide: [ids.mcpAllowNorth],
+    north: [],
+    south: [],
+  },
+  email_message: {
+    wide: [ids.emailNorth],
     north: [],
     south: [],
   },
@@ -1284,6 +1292,12 @@ describe("isolation attempts", () => {
       [ids.mcpAllowNorth, ids.mcpAllowOther, ids.tenantA, ids.tenantB, ids.userRi, ids.userOther],
     );
     await owner.query(
+      `INSERT INTO email_message (id, tenant_id, to_address, subject, body, created_by) VALUES
+        ($1, $3, 'ri@example.test', 'Training is due', 'A course is due this month.', $5),
+        ($2, $4, 'other@example.test', 'Training is due', 'A course is due this month.', $6)`,
+      [ids.emailNorth, ids.emailOther, ids.tenantA, ids.tenantB, ids.userRi, ids.userOther],
+    );
+    await owner.query(
       `INSERT INTO framework (id, tenant_id, code, version, title, status, effective_from) VALUES
         ($1, $3, 'TEST-FW', 1, 'North framework', 'active', '2026-04-01'),
         ($2, $4, 'TEST-FW', 1, 'Other framework', 'active', '2026-04-01')`,
@@ -1884,6 +1898,16 @@ describe("isolation attempts", () => {
           'smuggled-secret',
           ${ids.userOther}::uuid
         )`,
+      email_message: Prisma.sql`INSERT INTO email_message
+        (id, tenant_id, to_address, subject, body, created_by)
+        VALUES (
+          ${smuggled.email_message}::uuid,
+          ${ids.tenantB}::uuid,
+          'smuggled@example.test',
+          'Training is due',
+          'A course is due this month.',
+          ${ids.userOther}::uuid
+        )`,
       mcp_allow: Prisma.sql`INSERT INTO mcp_allow
         (id, tenant_id, client_key, created_by)
         VALUES (
@@ -2017,6 +2041,10 @@ async function deleteFixtures(owner: Client) {
   await owner.query("DELETE FROM record_embedding WHERE tenant_id = ANY($1::uuid[]) OR id = $2", [
     tenants,
     smuggled.record_embedding,
+  ]);
+  await owner.query("DELETE FROM email_message WHERE tenant_id = ANY($1::uuid[]) OR id = $2", [
+    tenants,
+    smuggled.email_message,
   ]);
   await owner.query("DELETE FROM mcp_allow WHERE tenant_id = ANY($1::uuid[]) OR id = $2", [
     tenants,

@@ -57,6 +57,7 @@ The defaults below were already the documented proposal. They are now in the cod
 | 14  | T-070  | The AI service drafts through the stub provider. Bedrock is rejected unless the region is eu-west-2, and it is still not called. | In-region Claude and zero-retention are not confirmed. The default is to build against the stub and switch on Bedrock only after that confirmation. |
 | 19  | T-090  | Public API clients use local client credentials and bearer tokens stored in this database. WorkOS is not called. | WorkOS residency is still an open check. User-delegated OAuth stays off until that is confirmed. |
 | 18  | T-092  | MCP calls are refused unless the client key is on the tenant allow-list. A new tenant has an empty list. | This is the default in this file. An empty list means MCP is off until the tenant opts in. |
+| 15  | T-094  | Email is queued for Amazon SES in eu-west-2 and is not sent until credentials exist. SMS is not sent. | SES is the documented email default. No SMS provider has been chosen, so the code refuses to send one. |
 
 ## Not build decisions, but they block go-live
 
