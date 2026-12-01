@@ -19,6 +19,7 @@ import {
   type RequestDb,
 } from "../tenancy/public";
 import { createDraft, decideDraft, DraftValidationError, listDrafts } from "./drafts";
+import { createSummaryDraft, type SummaryKind } from "./summaries";
 
 @Controller("ai/drafts")
 @UseGuards(SessionGuard)
@@ -32,6 +33,24 @@ export class AiDraftsController {
       await writeAudit(db, actor, "read", "ai_output", actor.tenantId);
       return { drafts };
     });
+  }
+
+  @Post("summaries")
+  async summarise(@Req() request: AuditRequest, @Body() body: unknown) {
+    const actor = requiredActor(request);
+    if (!body || typeof body !== "object") throw new BadRequestException("Send a summary request.");
+    const record = body as Record<string, unknown>;
+    const kind = record.kind === "shift" || record.kind === "daily" || record.kind === "weekly" ? record.kind : null;
+    if (!kind || typeof record.homeId !== "string") throw new BadRequestException("Choose a home and a period.");
+    try {
+      return await withRequestContext(actor, async (db) => {
+        const saved = await createSummaryDraft(db, actor, { homeId: record.homeId as string, kind: kind as SummaryKind });
+        await writeAudit(db, actor, "write", "ai_output", saved.id);
+        return saved;
+      });
+    } catch (error) {
+      throw mapError(error);
+    }
   }
 
   @Post()

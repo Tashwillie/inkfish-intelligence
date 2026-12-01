@@ -4,6 +4,7 @@ import { AppShell } from "../../components/app-shell";
 import { AccessDenied } from "../../components/work-surface";
 import { guardPage } from "../../lib/page-guard";
 import { sessionCookieName } from "../../lib/session";
+import { requestSummaryAction } from "../ai/summaries/actions";
 import { HandoverScreen, type HandoverListRow } from "./handover-screen";
 
 export const metadata = { title: "Shift handover · Inkfish Intelligence" };
@@ -38,6 +39,16 @@ export default async function HandoverPage({
         scope: gate.session.homeIds.length === 1 ? "Your home" : "Homes in scope",
       }}
     >
+      {gate.session.homeIds[0] ? (
+        <form action={requestSummaryAction} className="flex flex-wrap gap-2">
+          <input type="hidden" name="homeId" value={gate.session.homeIds[0]} />
+          <input type="hidden" name="kind" value="shift" />
+          <input type="hidden" name="back" value="/handover" />
+          <button type="submit" className="min-h-10 rounded-flat border border-ink-orange bg-ink-orange px-4 font-bold">
+            Draft shift summary
+          </button>
+        </form>
+      ) : null}
       <HandoverScreen
         summary={gate.copy.summary}
         records={loaded.ok ? loaded.data.records : []}

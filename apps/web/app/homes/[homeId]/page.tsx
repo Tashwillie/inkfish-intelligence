@@ -4,6 +4,7 @@ import { AppShell } from "../../../components/app-shell";
 import { AccessDenied } from "../../../components/work-surface";
 import { guardPage } from "../../../lib/page-guard";
 import { sessionCookieName } from "../../../lib/session";
+import { requestSummaryAction } from "../../ai/summaries/actions";
 import { HouseDashboardScreen, type HouseBoardView } from "./house-dashboard-screen";
 
 export const metadata = { title: "House dashboard · Inkfish Intelligence" };
@@ -29,6 +30,24 @@ export default async function HousePage({ params }: { params: Promise<{ homeId: 
         scope: loaded.ok ? loaded.data.homeName : "Your home",
       }}
     >
+      <div className="mb-[18px] flex flex-wrap gap-2">
+        <form action={requestSummaryAction}>
+          <input type="hidden" name="homeId" value={homeId} />
+          <input type="hidden" name="kind" value="daily" />
+          <input type="hidden" name="back" value={`/homes/${homeId}`} />
+          <button type="submit" className="min-h-10 rounded-flat border border-[var(--glass-button-border)] bg-[var(--glass-button)] px-4 font-semibold">
+            Draft daily summary
+          </button>
+        </form>
+        <form action={requestSummaryAction}>
+          <input type="hidden" name="homeId" value={homeId} />
+          <input type="hidden" name="kind" value="weekly" />
+          <input type="hidden" name="back" value={`/homes/${homeId}`} />
+          <button type="submit" className="min-h-10 rounded-flat border border-[var(--glass-button-border)] bg-[var(--glass-button)] px-4 font-semibold">
+            Draft weekly digest
+          </button>
+        </form>
+      </div>
       <HouseDashboardScreen
         summary={gate.copy.summary}
         board={loaded.ok ? loaded.data : null}
