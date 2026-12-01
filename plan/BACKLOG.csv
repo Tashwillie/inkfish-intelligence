@@ -78,6 +78,6 @@ T-111,M11,Phase 4 Go-live,Load test with k6 (save under 500 ms p95); performance
 T-112,M11,Phase 4 Go-live,"Backup, point-in-time recovery and a rehearsed restore",,,NFR-5,"24, ADR-008",Blocked
 T-113,M11,Phase 4 Go-live,"Accessibility audit: axe, keyboard, screen reader, contrast on glass, on real tablets",,,NFR-9,"22, 27 §7",Blocked
 T-114,M11,Phase 4 Go-live,"Pen test preparation, fixes and retest; threat model review",,,NFR-6,"20, 17",Blocked
-T-115,M11,Phase 4 Go-live,UAT scripts with Compass House staff; data import and spot check; hypercare,,,,"23, 06",To do
+T-115,M11,Phase 4 Go-live,UAT scripts with Compass House staff; data import and spot check; hypercare,,,,"23, 06",Blocked
 T-120,M12,Any time,"Public layout, header and footer; home, product, Inkfish AI, commissioners, pricing, trust, about",P1 Home; P2 Product; P3 Inkfish AI; P4 For commissioners; P5 Pricing; P6 Trust centre; P7 About,design/screens/PubHome.html; design/screens/PubProduct.html; design/screens/PubAI.html; design/screens/PubCommissioners.html; design/screens/PubPricing.html; design/screens/PubTrust.html; design/screens/PubAbout.html,,27,To do
 T-121,M12,Any time,Book a demo form (to Zoho CRM) and legal hub,P8 Book a demo; P11 Legal hub,design/screens/PubContact.html; design/screens/PubLegal.html,,"16, 22, 25",To do
