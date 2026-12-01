@@ -23,7 +23,10 @@ describe("app shell", () => {
     expect(closed).toContain("Ask Inkfish AI");
     expect(closed).not.toContain("Use draft");
     expect(open).toContain("Sees only what you can see");
-    expect(open).toContain("Use draft");
+    expect(open).toContain("Context: States");
+    expect(open).toContain("What needs my attention today?");
+    expect(open).toContain("Ask a question about this page.");
+    expect(open).not.toContain("Use draft");
     expect(open).toContain("Every answer cites its records.");
   });
 });

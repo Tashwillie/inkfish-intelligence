@@ -4,27 +4,30 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import mark from "../../../design/assets/mark-orange.png";
 import { Button } from "./button";
 import { demoSession } from "./demo-session";
-
-const prompts = ["What needs my attention today?", "Summarise the last shift", "Draft my Reg 45 section for QS2"];
+import { phaseCopy, promptsFor, type DockPhase } from "./ai-dock-prompts";
 
 export function AiDock({
   context,
   defaultOpen = false,
   fixed = true,
   waiting,
+  childId,
 }: {
   context: string;
   defaultOpen?: boolean;
   fixed?: boolean;
   waiting?: number;
+  childId?: string;
 }) {
   const titleId = useId();
   const panel = useRef<HTMLElement>(null);
   const opener = useRef<HTMLButtonElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
   const [open, setOpen] = useState(defaultOpen);
-  const [note, setNote] = useState("");
+  const [phase, setPhase] = useState<DockPhase>("idle");
+  const [draft, setDraft] = useState("");
   const returnFocus = useRef(false);
+  const prompts = promptsFor(context);
 
   useEffect(() => {
     if (!fixed) return;
@@ -54,6 +57,38 @@ export function AiDock({
     setOpen(false);
   }
 
+  async function send() {
+    const question = field.current?.value.trim() ?? "";
+    if (!question) return;
+    if (typeof navigator !== "undefined" && navigator.onLine === false) {
+      setPhase("offline");
+      setDraft("");
+      return;
+    }
+    setPhase("thinking");
+    setDraft("");
+    try {
+      const response = await fetch("/ai/dock/ask", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ question, ...(childId ? { childId } : {}) }),
+      });
+      if (!response.ok) {
+        setPhase("error");
+        return;
+      }
+      const body = (await response.json()) as { state?: string; text?: string };
+      if (body.state === "draft" && typeof body.text === "string" && body.text.includes("[rec:")) {
+        setDraft(body.text);
+        setPhase("draft");
+        return;
+      }
+      setPhase("no_sources");
+    } catch {
+      setPhase("error");
+    }
+  }
+
   function onInputKey(event: KeyboardEvent<HTMLTextAreaElement>) {
     if (event.key === "Escape") {
       event.preventDefault();
@@ -62,7 +97,7 @@ export function AiDock({
     }
     if (event.key === "Enter" && !event.shiftKey) {
       event.preventDefault();
-      setNote("Nothing is sent from this preview. A person approves every draft.");
+      void send();
     }
   }
 
@@ -108,6 +143,9 @@ export function AiDock({
             <div className="font-bold">Inkfish AI</div>
             <div className="text-[length:var(--text-small)] text-[var(--ink-pale)]">Sees only what you can see · UK only</div>
           </div>
+          <a className="px-2 font-semibold text-white" href="/ai/drafts">
+            Drafts
+          </a>
           <button type="button" className="px-2 font-semibold" onClick={close}>
             Minimise
           </button>
@@ -117,10 +155,6 @@ export function AiDock({
             <span className="inline-flex rounded-flat bg-status-neutral-bg px-2 py-0.5 text-[length:var(--text-chip)] font-semibold">
               Context: {context}
             </span>
-          </p>
-          <p className="m-0">
-            Hi. I can summarise, draft and find records. Every answer links to its sources, and nothing is saved until a
-            person approves it.
           </p>
           <div className="flex flex-wrap gap-2">
             {prompts.map((prompt) => (
@@ -137,32 +171,31 @@ export function AiDock({
               </button>
             ))}
           </div>
-          <div className="surface-ai flex flex-col gap-2.5 p-3.5">
+          <div className="surface-ai flex flex-col gap-2.5 p-3.5" aria-live="polite">
             <p className="m-0 text-[length:var(--text-label)] font-bold tracking-[0.1em] text-ink-orange-text uppercase">
-              Inkfish AI · draft
+              Inkfish AI · {phase === "draft" ? "draft" : phase.replaceAll("_", " ")}
             </p>
-            <p className="m-0">Two items need you today.</p>
-            <div className="flex flex-wrap gap-1.5">
-              <span className="rounded-flat bg-status-neutral-bg px-[7px] py-px text-[length:var(--text-chip)] font-semibold">
-                Daily log
-              </span>
-              <span className="rounded-flat bg-status-neutral-bg px-[7px] py-px text-[length:var(--text-chip)] font-semibold">
-                Quality standard
-              </span>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <Button size="small" variant="primary" onClick={() => setNote("Nothing is saved from this preview.")}>
-                Use draft
-              </Button>
-              <Button size="small" onClick={() => field.current?.focus()}>
-                Edit
-              </Button>
-              <Button size="small" onClick={() => setNote("Draft discarded in this preview. Nothing was saved.")}>
-                Discard
-              </Button>
-            </div>
+            <p className="m-0">{phase === "draft" ? draft : phaseCopy(phase)}</p>
+            {phase === "draft" ? (
+              <div className="flex flex-wrap gap-2">
+                <Button size="small" variant="primary" href="/ai/drafts">
+                  Use draft
+                </Button>
+                <Button size="small" onClick={() => field.current?.focus()}>
+                  Edit
+                </Button>
+                <Button
+                  size="small"
+                  onClick={() => {
+                    setDraft("");
+                    setPhase("idle");
+                  }}
+                >
+                  Discard
+                </Button>
+              </div>
+            ) : null}
           </div>
-          {note ? <p className="m-0 text-[length:var(--text-small)] text-ink-slate">{note}</p> : null}
         </div>
         <div className="border-t border-[var(--hairline)] p-3.5">
           <label className="sr-only" htmlFor={`${titleId}-message`}>
@@ -176,9 +209,14 @@ export function AiDock({
             className="min-h-10 w-full resize-none rounded-flat border border-[var(--glass-input-border)] bg-[var(--glass-input)] px-3 py-2 font-[inherit]"
             onKeyDown={onInputKey}
           />
-          <p className="mt-2 mb-0 text-[length:var(--text-small)] text-ink-slate">
-            AI drafts. People decide. Every answer cites its records.
-          </p>
+          <div className="mt-2 flex items-center justify-between gap-2">
+            <p className="m-0 text-[length:var(--text-small)] text-ink-slate">
+              AI drafts. People decide. Every answer cites its records.
+            </p>
+            <Button size="small" onClick={() => void send()}>
+              Send
+            </Button>
+          </div>
         </div>
       </section>
     </div>

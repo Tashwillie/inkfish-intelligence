@@ -18,8 +18,10 @@ import {
   type RequestContext,
   type RequestDb,
 } from "../tenancy/public";
+import { citedAnswer } from "./ask";
 import { createDraft, decideDraft, DraftValidationError, listDrafts } from "./drafts";
 import { createReg45Draft } from "./reg45";
+import { searchSignedRecords } from "./retrieval";
 import { createSummaryDraft, type SummaryKind } from "./summaries";
 
 @Controller("ai/drafts")
@@ -47,6 +49,26 @@ export class AiDraftsController {
         const saved = await createReg45Draft(db, actor, homeId);
         await writeAudit(db, actor, "write", "ai_output", saved.id);
         return saved;
+      });
+    } catch (error) {
+      throw mapError(error);
+    }
+  }
+
+  @Post("ask")
+  async ask(@Req() request: AuditRequest, @Body() body: unknown) {
+    const actor = requiredActor(request);
+    if (!body || typeof body !== "object") throw new BadRequestException("Ask a question.");
+    const record = body as Record<string, unknown>;
+    const question = typeof record.question === "string" ? record.question.trim() : "";
+    if (!question || question.length > 500) throw new BadRequestException("Ask a shorter question.");
+    const childId = typeof record.childId === "string" ? record.childId : null;
+    try {
+      return await withRequestContext(actor, async (db) => {
+        const matches = await searchSignedRecords(db, actor, { query: question, childId, limit: 5 });
+        const answer = citedAnswer(matches.map((match) => match.recordId));
+        await writeAudit(db, actor, "read", "record_embedding", actor.tenantId);
+        return answer;
       });
     } catch (error) {
       throw mapError(error);
