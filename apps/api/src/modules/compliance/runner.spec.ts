@@ -10,6 +10,7 @@ import { complianceJobId, listTenantRunners, nightlyRepeat } from "./nightly";
 import { londonDay, runNightlyCompliance } from "./runner";
 import { listActions } from "./actions-board";
 import { addReg44Recommendation, logReg44Visit } from "./reg44";
+import { listGroupHomes } from "./group";
 import { readinessBoard } from "./readiness";
 import { listOverdue } from "./thresholds";
 
@@ -193,6 +194,8 @@ describe("nightly compliance run", () => {
     expect(recommendation.actionId).toBeTruthy();
     const actions = await withRequestContext(ri, (db) => listActions(db, ri));
     expect(actions.some((item) => item.id === recommendation.actionId && item.source === "reg44")).toBe(true);
+    const homes = await withRequestContext(ri, (db) => listGroupHomes(db, ri));
+    expect(homes.some((home) => home.id === ids.home && home.green >= 1)).toBe(true);
   });
 });
 

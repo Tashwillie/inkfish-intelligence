@@ -14,6 +14,11 @@ export type HouseBoard = {
     logsExpected: number;
     awaitingSignOff: number;
     openTasks: number;
+    onShiftStaff: number;
+    complianceRed: number;
+    complianceAmber: number;
+    complianceGreen: number;
+    openActions: number;
   };
   timeline: readonly {
     id: string;
@@ -90,6 +95,30 @@ export async function getHouseBoard(
     WHERE home_id = ${homeId.toLowerCase()}::uuid
       AND status IN ('open', 'in_progress')
   `;
+  const shifts = await db.$queryRaw<Array<{ count: number }>>`
+    SELECT count(DISTINCT staff_id)::int AS count
+    FROM staff_shift
+    WHERE home_id = ${homeId.toLowerCase()}::uuid
+      AND starts_at <= now()
+      AND ends_at >= now()
+  `;
+  const compliance = await db.$queryRaw<Array<{ status: string; count: number }>>`
+    SELECT latest.status, count(*)::int AS count
+    FROM (
+      SELECT DISTINCT ON (rule_code, scope_type, scope_id) status
+      FROM rule_result
+      WHERE home_id = ${homeId.toLowerCase()}::uuid
+      ORDER BY rule_code, scope_type, scope_id, created_at DESC
+    ) AS latest
+    GROUP BY latest.status
+  `;
+  const actions = await db.$queryRaw<Array<{ count: number }>>`
+    SELECT count(*)::int AS count
+    FROM compliance_action
+    WHERE home_id = ${homeId.toLowerCase()}::uuid
+      AND status = 'open'
+  `;
+  const complianceCount = (status: string) => compliance.find((row) => row.status === status)?.count ?? 0;
 
   const logsWritten = todayRecords.filter(
     (row) => row.type === "daily_log" && (row.status === "submitted" || row.status === "signed"),
@@ -132,7 +161,12 @@ export async function getHouseBoard(
     homeName: home.name,
     roleLabel: roleLabel(context.role),
     figures: {
-      onShift: people.people.length,
+      onShift: shifts[0]?.count ?? 0,
+      onShiftStaff: shifts[0]?.count ?? 0,
+      complianceRed: complianceCount("red"),
+      complianceAmber: complianceCount("amber"),
+      complianceGreen: complianceCount("green"),
+      openActions: actions[0]?.count ?? 0,
       logsWritten,
       logsExpected: Math.max(people.people.length, logsWritten),
       awaitingSignOff,

@@ -46,7 +46,7 @@ export const navigation: Record<NavMode, { scopeLabel: string; groups: readonly 
       {
         label: "Overview",
         items: [
-          { label: "Group overview", icon: grid },
+          { label: "Group overview", icon: grid, href: "/group" },
           { label: "Homes", icon: homes, href: "/homes" },
           { label: "House dashboard", icon: house },
           { label: "Placements & referrals", icon: tray },

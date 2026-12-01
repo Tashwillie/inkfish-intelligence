@@ -17,6 +17,11 @@ export type HouseBoardView = {
     logsExpected: number;
     awaitingSignOff: number;
     openTasks: number;
+    onShiftStaff?: number;
+    complianceRed?: number;
+    complianceAmber?: number;
+    complianceGreen?: number;
+    openActions?: number;
   };
   timeline: readonly {
     id: string;
@@ -74,8 +79,8 @@ export function HouseDashboardScreen({
             figures={[
               {
                 label: "On shift",
-                value: String(board.figures.onShift),
-                note: "Young people in the home",
+                value: String(board.figures.onShiftStaff ?? board.figures.onShift),
+                note: "Staff whose shift covers now",
                 tone: "neutral",
               },
               {
@@ -95,6 +100,18 @@ export function HouseDashboardScreen({
                 value: String(board.figures.openTasks),
                 note: board.figures.openTasks > 0 ? "For this home" : "None open",
                 tone: board.figures.openTasks > 0 ? "amber" : "green",
+              },
+              {
+                label: "Compliance",
+                value: `${board.figures.complianceRed ?? 0} red`,
+                note: `${board.figures.complianceAmber ?? 0} amber, ${board.figures.complianceGreen ?? 0} green`,
+                tone: (board.figures.complianceRed ?? 0) > 0 ? "red" : (board.figures.complianceAmber ?? 0) > 0 ? "amber" : "green",
+              },
+              {
+                label: "Open actions",
+                value: String(board.figures.openActions ?? 0),
+                note: "From the nightly check",
+                tone: (board.figures.openActions ?? 0) > 0 ? "amber" : "green",
               },
             ]}
           />

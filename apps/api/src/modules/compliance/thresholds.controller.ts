@@ -20,6 +20,7 @@ import {
   type RequestDb,
 } from "../tenancy/public";
 import { listActions } from "./actions-board";
+import { listGroupHomes } from "./group";
 import { readinessBoard } from "./readiness";
 import {
   addReg44Recommendation,
@@ -39,6 +40,16 @@ import {
 @UseGuards(SessionGuard)
 export class ThresholdsController {
   // T-063. FR-CMP-4 / FR-CMP-5.
+  @Get("group")
+  async group(@Req() request: AuditRequest) {
+    const actor = requiredActor(request);
+    return withActor(actor, async (db) => {
+      const homes = await listGroupHomes(db, actor);
+      await writeAudit(db, actor, "read", "home", actor.tenantId);
+      return { homes };
+    });
+  }
+
   @Get("reg44")
   async reg44(@Req() request: AuditRequest) {
     const actor = requiredActor(request);
