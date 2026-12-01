@@ -11,7 +11,7 @@ The OpenAPI 3.1 file generated from the NestJS code is the binding contract. Thi
 |---|---|
 | Base URL | `https://api.<tenant-domain>/v1` ⚠ final domain TBC |
 | Versioning | Path (`/v1`); breaking changes only in a new version; 6 months' deprecation notice |
-| Auth | OAuth 2.0 client credentials for systems; OAuth 2.0 authorisation code + PKCE for user-delegated apps |
+| Auth | OAuth 2.0 client credentials for systems, stored in this service (`POST /v1/oauth/token`). User-delegated authorisation code stays off until WorkOS is confirmed in the UK |
 | Scopes | Per data type and action, e.g. `records:read`, `records:write`, `staff:read`, `training:read`, `training:write`, `compliance:read`, `evidence:read` |
 | Tenancy | Token bound to one tenant; RLS applies |
 | Format | JSON; ISO 8601 UTC timestamps; UUIDs |
@@ -26,7 +26,7 @@ The OpenAPI 3.1 file generated from the NestJS code is the binding contract. Thi
 
 | Resource | Endpoints | Scope | Notes |
 |---|---|---|---|
-| Homes | `GET /homes`, `GET /homes/{id}`, `GET /homes/{id}/board` | `homes:read` / App session | House dashboard board for tablet landscape (NFR-9 / S4); live counts only |
+| Homes | `GET /v1/homes`, `GET /homes`, `GET /homes/{id}`, `GET /homes/{id}/board` | `homes:read` / App session | `GET /v1/homes` is the client-credentials list of id and name, cursor paged. The house board stays on the app session |
 | Children | `GET /children`, `GET /children/{id}` | `children:read` | Pseudonymous ID by default; identifiers need `children:identifiers` |
 | Records | `GET /records`, `GET /records/{id}`, `POST /records` (creates **draft**), `GET /records/{id}/versions`, `GET /records/{id}/pdf` | `records:read` / `records:write` / App session | PDF export of a care record (FR-REC-10, DECISION-23 pdfkit); `application/pdf` attachment; draft/in-review watermark; audit `read`; signing stays in the app. Web proxy: `GET /exports/records/{id}/pdf` |
 | Incidents | `GET /incidents`, `GET /incidents/{id}`, `POST /incidents`, `PUT /incidents/{id}`, `POST .../submit`, `POST .../sign`, `POST .../notifications` | App session (Bearer) | Incident, physical intervention and missing episode care records; Reg 40 notification trail |

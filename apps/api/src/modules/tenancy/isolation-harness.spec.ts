@@ -89,6 +89,14 @@ const ids = {
   evidencePackOther: "00000000-0000-4000-8000-000000000e83",
   commissionerRequestNorth: "00000000-0000-4000-8000-000000000e84",
   commissionerRequestOther: "00000000-0000-4000-8000-000000000e85",
+  apiClientNorth: "00000000-0000-4000-8000-000000000e91",
+  apiClientOther: "00000000-0000-4000-8000-000000000e92",
+  apiTokenNorth: "00000000-0000-4000-8000-000000000e93",
+  apiTokenOther: "00000000-0000-4000-8000-000000000e94",
+  idempotencyNorth: "00000000-0000-4000-8000-000000000e95",
+  idempotencyOther: "00000000-0000-4000-8000-000000000e96",
+  rateNorth: "00000000-0000-4000-8000-000000000e97",
+  rateOther: "00000000-0000-4000-8000-000000000e98",
   childNorth: "00000000-0000-4000-8000-000000000181",
   childOther: "00000000-0000-4000-8000-000000000182",
   placementNorth: "00000000-0000-4000-8000-000000000183",
@@ -166,6 +174,10 @@ const smuggled = {
   ai_output: "00000000-0000-4000-8000-000000000e73",
   evidence_pack: "00000000-0000-4000-8000-000000000e86",
   commissioner_request: "00000000-0000-4000-8000-000000000e87",
+  api_client: "00000000-0000-4000-8000-000000000e99",
+  api_access_token: "00000000-0000-4000-8000-000000000e9a",
+  idempotency_key: "00000000-0000-4000-8000-000000000e9b",
+  api_rate_bucket: "00000000-0000-4000-8000-000000000e9c",
   framework: "00000000-0000-4000-8000-000000000e11",
   regulation_ref: "00000000-0000-4000-8000-000000000e12",
   quality_standard: "00000000-0000-4000-8000-000000000e13",
@@ -440,6 +452,26 @@ const visible = {
   commissioner_request: {
     wide: [ids.commissionerRequestNorth],
     north: [ids.commissionerRequestNorth],
+    south: [],
+  },
+  api_client: {
+    wide: [ids.apiClientNorth],
+    north: [],
+    south: [],
+  },
+  api_access_token: {
+    wide: [ids.apiTokenNorth],
+    north: [],
+    south: [],
+  },
+  idempotency_key: {
+    wide: [ids.idempotencyNorth],
+    north: [],
+    south: [],
+  },
+  api_rate_bucket: {
+    wide: [ids.rateNorth],
+    north: [],
     south: [],
   },
 } as const;
@@ -1186,6 +1218,30 @@ describe("isolation attempts", () => {
       ],
     );
     await owner.query(
+      `INSERT INTO api_client (id, tenant_id, name, client_key, secret_hash, scopes, created_by) VALUES
+        ($1, $3, 'North client', 'ink_north_fixture', 'hash-north', ARRAY['homes:read'], $5),
+        ($2, $4, 'Other client', 'ink_other_fixture', 'hash-other', ARRAY['homes:read'], $6)`,
+      [ids.apiClientNorth, ids.apiClientOther, ids.tenantA, ids.tenantB, ids.userRi, ids.userOther],
+    );
+    await owner.query(
+      `INSERT INTO api_access_token (id, tenant_id, api_client_id, token_hash, expires_at) VALUES
+        ($1, $3, $5, 'token-hash-north', now() + interval '15 minutes'),
+        ($2, $4, $6, 'token-hash-other', now() + interval '15 minutes')`,
+      [ids.apiTokenNorth, ids.apiTokenOther, ids.tenantA, ids.tenantB, ids.apiClientNorth, ids.apiClientOther],
+    );
+    await owner.query(
+      `INSERT INTO idempotency_key (id, tenant_id, api_client_id, idempotency_key, request_hash, status_code, response) VALUES
+        ($1, $3, $5, 'fixture-key-north', 'hash', 200, '{}'::jsonb),
+        ($2, $4, $6, 'fixture-key-other', 'hash', 200, '{}'::jsonb)`,
+      [ids.idempotencyNorth, ids.idempotencyOther, ids.tenantA, ids.tenantB, ids.apiClientNorth, ids.apiClientOther],
+    );
+    await owner.query(
+      `INSERT INTO api_rate_bucket (id, tenant_id, api_client_id, window_start, hits) VALUES
+        ($1, $3, $5, now(), 1),
+        ($2, $4, $6, now(), 1)`,
+      [ids.rateNorth, ids.rateOther, ids.tenantA, ids.tenantB, ids.apiClientNorth, ids.apiClientOther],
+    );
+    await owner.query(
       `INSERT INTO framework (id, tenant_id, code, version, title, status, effective_from) VALUES
         ($1, $3, 'TEST-FW', 1, 'North framework', 'active', '2026-04-01'),
         ($2, $4, 'TEST-FW', 1, 'Other framework', 'active', '2026-04-01')`,
@@ -1745,6 +1801,46 @@ describe("isolation attempts", () => {
           'draft',
           ${ids.userOther}::uuid
         )`,
+      api_client: Prisma.sql`INSERT INTO api_client
+        (id, tenant_id, name, client_key, secret_hash, scopes, created_by)
+        VALUES (
+          ${smuggled.api_client}::uuid,
+          ${ids.tenantB}::uuid,
+          'Smuggled client',
+          'ink_smuggled_fixture',
+          'hash-smuggled',
+          ARRAY['homes:read']::text[],
+          ${ids.userOther}::uuid
+        )`,
+      api_access_token: Prisma.sql`INSERT INTO api_access_token
+        (id, tenant_id, api_client_id, token_hash, expires_at)
+        VALUES (
+          ${smuggled.api_access_token}::uuid,
+          ${ids.tenantB}::uuid,
+          ${ids.apiClientOther}::uuid,
+          'token-hash-smuggled',
+          now() + interval '15 minutes'
+        )`,
+      idempotency_key: Prisma.sql`INSERT INTO idempotency_key
+        (id, tenant_id, api_client_id, idempotency_key, request_hash, status_code, response)
+        VALUES (
+          ${smuggled.idempotency_key}::uuid,
+          ${ids.tenantB}::uuid,
+          ${ids.apiClientOther}::uuid,
+          'smuggled-key-01',
+          'hash',
+          200,
+          '{}'::jsonb
+        )`,
+      api_rate_bucket: Prisma.sql`INSERT INTO api_rate_bucket
+        (id, tenant_id, api_client_id, window_start, hits)
+        VALUES (
+          ${smuggled.api_rate_bucket}::uuid,
+          ${ids.tenantB}::uuid,
+          ${ids.apiClientOther}::uuid,
+          now(),
+          1
+        )`,
       commissioner_request: Prisma.sql`INSERT INTO commissioner_request
         (id, tenant_id, evidence_pack_id, authority_id, author_id, message, created_by)
         VALUES (
@@ -1853,6 +1949,22 @@ async function deleteFixtures(owner: Client) {
   await owner.query("DELETE FROM record_embedding WHERE tenant_id = ANY($1::uuid[]) OR id = $2", [
     tenants,
     smuggled.record_embedding,
+  ]);
+  await owner.query("DELETE FROM idempotency_key WHERE tenant_id = ANY($1::uuid[]) OR id = $2", [
+    tenants,
+    smuggled.idempotency_key,
+  ]);
+  await owner.query("DELETE FROM api_rate_bucket WHERE tenant_id = ANY($1::uuid[]) OR id = $2", [
+    tenants,
+    smuggled.api_rate_bucket,
+  ]);
+  await owner.query("DELETE FROM api_access_token WHERE tenant_id = ANY($1::uuid[]) OR id = $2", [
+    tenants,
+    smuggled.api_access_token,
+  ]);
+  await owner.query("DELETE FROM api_client WHERE tenant_id = ANY($1::uuid[]) OR id = $2", [
+    tenants,
+    smuggled.api_client,
   ]);
   await owner.query("DELETE FROM commissioner_request WHERE tenant_id = ANY($1::uuid[]) OR id = $2", [
     tenants,
