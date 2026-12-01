@@ -75,7 +75,7 @@ T-102,M10,Phase 4 Go-live,"Error, offline and maintenance pages; empty, loading 
 T-103,M10,Phase 4 Go-live,"Break-glass procedure for platform staff: approval, reason, time limit, full logging (script and runbook, no screen)",,,FR-ACC-2,"17, 24",Done
 T-110,M11,Phase 4 Go-live,"Terraform for dev, staging, production and backup accounts in eu-west-2; blue/green deploy; secrets in Secrets Manager",,,"NFR-6, NFR-7","13 §5-7, 24",Done
 T-111,M11,Phase 4 Go-live,Load test with k6 (save under 500 ms p95); performance budget for the PWA,,,NFR-3,13 §4,Done
-T-112,M11,Phase 4 Go-live,"Backup, point-in-time recovery and a rehearsed restore",,,NFR-5,"24, ADR-008",To do
+T-112,M11,Phase 4 Go-live,"Backup, point-in-time recovery and a rehearsed restore",,,NFR-5,"24, ADR-008",Blocked
 T-113,M11,Phase 4 Go-live,"Accessibility audit: axe, keyboard, screen reader, contrast on glass, on real tablets",,,NFR-9,"22, 27 §7",To do
 T-114,M11,Phase 4 Go-live,"Pen test preparation, fixes and retest; threat model review",,,NFR-6,"20, 17",To do
 T-115,M11,Phase 4 Go-live,UAT scripts with Compass House staff; data import and spot check; hypercare,,,,"23, 06",To do
