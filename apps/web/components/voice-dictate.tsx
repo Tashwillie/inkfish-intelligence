@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Button } from "./button";
 
-// T-034. FR-REC-5 / DECISION-24. Browser speech + local tidy; staff confirm every change.
+// T-074. FR-REC-5 / DECISION-24. Browser speech plus a light tidy.
+// The tidy is a proposal. It is written only when the member of staff chooses Use tidy.
 
 type SpeechRecognitionLike = {
   lang: string;
@@ -31,6 +32,7 @@ export function VoiceDictate({
   const [listening, setListening] = useState(false);
   const [seconds, setSeconds] = useState(0);
   const [note, setNote] = useState<string | null>(null);
+  const [pending, setPending] = useState<string | null>(null);
   const recognition = useRef<SpeechRecognitionLike | null>(null);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
 
@@ -41,16 +43,24 @@ export function VoiceDictate({
     };
   }, []);
 
-  function applyText(raw: string) {
+  function propose(raw: string) {
     const tidied = tidyTranscript(raw);
+    if (!tidied) return;
+    setPending(tidied);
+    setNote("Inkfish AI · light tidy. Use it only if it still says what you meant.");
+  }
+
+  function useTidy() {
+    if (!pending) return;
     const field = document.getElementById(targetId);
     if (field instanceof HTMLTextAreaElement || field instanceof HTMLInputElement) {
-      const next = field.value.trim() ? `${field.value.trim()} ${tidied}` : tidied;
+      const next = field.value.trim() ? `${field.value.trim()} ${pending}` : pending;
       field.value = next;
       field.dispatchEvent(new Event("input", { bubbles: true }));
       onTranscript?.(next);
     }
-    setNote("Inkfish AI · light tidy from your recording. Check before you sign.");
+    setPending(null);
+    setNote("Tidy added. Check the entry before you sign.");
   }
 
   function start() {
@@ -71,7 +81,7 @@ export function VoiceDictate({
         if (result?.isFinal) parts.push(result[0]?.transcript ?? "");
       }
       const joined = parts.join(" ").trim();
-      if (joined) applyText(joined);
+      if (joined) propose(joined);
     };
     session.onerror = () => {
       setListening(false);
@@ -111,8 +121,28 @@ export function VoiceDictate({
           <span className="text-[length:var(--text-small)] font-semibold text-[var(--status-amber-fg)]">
             Recording
           </span>
-        ) : null}
+        ) : (
+          <Button type="button" onClick={() => propose(readField(targetId))}>
+            Tidy what I typed
+          </Button>
+        )}
       </div>
+      {pending ? (
+        <div className="rounded-flat border border-dashed border-ink-orange px-3 py-2">
+          <p className="m-0 text-[length:var(--text-label)] font-bold tracking-[0.08em] text-ink-orange-text uppercase">
+            Proposed tidy
+          </p>
+          <p className="m-0 mt-1">{pending}</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <Button type="button" variant="primary" onClick={useTidy}>
+              Use tidy
+            </Button>
+            <Button type="button" onClick={() => setPending(null)}>
+              Discard
+            </Button>
+          </div>
+        </div>
+      ) : null}
       {note ? <p className="m-0 text-[length:var(--text-small)] text-ink-slate">{note}</p> : null}
     </div>
   );
@@ -138,6 +168,12 @@ export function suggestStandardCodes(text: string): readonly string[] {
   if (/\b(missing|incident|restraint|police|hurt|risk)\b/.test(lower)) codes.add("QS7");
   if (codes.size === 0 && lower.length > 20) codes.add("QS1");
   return [...codes];
+}
+
+function readField(targetId: string): string {
+  const field = document.getElementById(targetId);
+  if (field instanceof HTMLTextAreaElement || field instanceof HTMLInputElement) return field.value;
+  return "";
 }
 
 function formatClock(total: number): string {
