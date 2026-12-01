@@ -16,7 +16,7 @@
   "dependencies": {
     "@inkfish/rules": "workspace:*",
     "@inkfish/shared": "workspace:*",
-    "@nestjs/common": "^12.5.1",
+    "@nestjs/common": "^12.6.3",
     "@nestjs/core": "^12.5.1",
     "@nestjs/platform-express": "^12.5.1",
     "@prisma/adapter-pg": "7.10.1",
