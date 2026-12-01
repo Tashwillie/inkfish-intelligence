@@ -10,3 +10,5 @@ export {
   shareEvidencePack,
 } from "./packs";
 export type { EvidencePackRow } from "./packs";
+export { commissionerChildPacks, commissionerOverview, groupPortalChildren } from "./commissioner";
+export type { PortalChild, PortalPack } from "./commissioner";

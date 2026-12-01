@@ -137,8 +137,8 @@ export const navigation: Record<NavMode, { scopeLabel: string; groups: readonly 
       {
         label: "Commissioner portal",
         items: [
-          { label: "Overview", icon: grid },
-          { label: "Children placed", icon: people },
+          { label: "Overview", icon: grid, href: "/portal" },
+          { label: "Children placed", icon: people, href: "/portal" },
           { label: "Referrals & requests", icon: tray },
           { label: "Agreements & access", icon: folder, href: "/portal/agreements" },
         ],
