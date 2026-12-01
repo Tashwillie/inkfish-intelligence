@@ -80,6 +80,8 @@ const ids = {
   reg44VisitOther: "00000000-0000-4000-8000-000000000e52",
   reg44RecommendationNorth: "00000000-0000-4000-8000-000000000e53",
   reg44RecommendationOther: "00000000-0000-4000-8000-000000000e54",
+  embeddingNorth: "00000000-0000-4000-8000-000000000e61",
+  embeddingOther: "00000000-0000-4000-8000-000000000e62",
   childNorth: "00000000-0000-4000-8000-000000000181",
   childOther: "00000000-0000-4000-8000-000000000182",
   placementNorth: "00000000-0000-4000-8000-000000000183",
@@ -153,6 +155,7 @@ const smuggled = {
   compliance_threshold: "00000000-0000-4000-8000-000000000e43",
   reg44_visit: "00000000-0000-4000-8000-000000000e55",
   reg44_recommendation: "00000000-0000-4000-8000-000000000e56",
+  record_embedding: "00000000-0000-4000-8000-000000000e63",
   framework: "00000000-0000-4000-8000-000000000e11",
   regulation_ref: "00000000-0000-4000-8000-000000000e12",
   quality_standard: "00000000-0000-4000-8000-000000000e13",
@@ -406,6 +409,11 @@ const visible = {
   },
   reg44_recommendation: {
     wide: [ids.reg44RecommendationNorth],
+    north: [],
+    south: [],
+  },
+  record_embedding: {
+    wide: [ids.embeddingNorth],
     north: [],
     south: [],
   },
@@ -1074,6 +1082,27 @@ describe("isolation attempts", () => {
       ],
     );
     await owner.query(
+      `INSERT INTO record_embedding (
+        id, tenant_id, record_id, home_id, child_id, model_id, embedding, created_by
+      ) VALUES
+        ($1, $3, $5, $7, $9, 'stub-v1', '[0,0,0,0,0,0,0,1]'::vector, $11),
+        ($2, $4, $6, $8, $10, 'stub-v1', '[0,0,0,0,0,0,0,1]'::vector, $12)`,
+      [
+        ids.embeddingNorth,
+        ids.embeddingOther,
+        ids.tenantA,
+        ids.tenantB,
+        ids.careRecordNorth,
+        ids.careRecordOther,
+        ids.homeA,
+        ids.homeB,
+        ids.childNorth,
+        ids.childOther,
+        ids.userRi,
+        ids.userOther,
+      ],
+    );
+    await owner.query(
       `INSERT INTO framework (id, tenant_id, code, version, title, status, effective_from) VALUES
         ($1, $3, 'TEST-FW', 1, 'North framework', 'active', '2026-04-01'),
         ($2, $4, 'TEST-FW', 1, 'Other framework', 'active', '2026-04-01')`,
@@ -1597,6 +1626,18 @@ describe("isolation attempts", () => {
           '2026-12-01'::date,
           ${ids.userOther}::uuid
         )`,
+      record_embedding: Prisma.sql`INSERT INTO record_embedding
+        (id, tenant_id, record_id, home_id, child_id, model_id, embedding, created_by)
+        VALUES (
+          ${smuggled.record_embedding}::uuid,
+          ${ids.tenantB}::uuid,
+          ${ids.careRecordOther}::uuid,
+          ${ids.homeB}::uuid,
+          ${ids.childOther}::uuid,
+          'stub-smuggle',
+          '[1,0,0,0,0,0,0,0]'::vector,
+          ${ids.userOther}::uuid
+        )`,
     };
     const discovered = await forcedTables(owner);
     expect(missingCoverage(discovered, Object.keys(writes))).toEqual([]);
@@ -1690,6 +1731,10 @@ async function deleteFixtures(owner: Client) {
   await owner.query("DELETE FROM reg44_visit WHERE tenant_id = ANY($1::uuid[]) OR id = $2", [
     tenants,
     smuggled.reg44_visit,
+  ]);
+  await owner.query("DELETE FROM record_embedding WHERE tenant_id = ANY($1::uuid[]) OR id = $2", [
+    tenants,
+    smuggled.record_embedding,
   ]);
   await owner.query("DELETE FROM rule_result WHERE tenant_id = ANY($1::uuid[]) OR id = $2", [
     tenants,

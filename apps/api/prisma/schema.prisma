@@ -64,6 +64,7 @@ model Tenant {
   complianceThresholds    ComplianceThreshold[]
   reg44Visits             Reg44Visit[]
   reg44Recommendations    Reg44Recommendation[]
+  recordEmbeddings        RecordEmbedding[]
 
   @@map("tenant")
 }
@@ -117,6 +118,7 @@ model Home {
   complianceActions ComplianceAction[]
   reg44Visits       Reg44Visit[]
   reg44Recommendations Reg44Recommendation[]
+  recordEmbeddings     RecordEmbedding[]
 
   @@index([tenantId])
   @@map("home")
@@ -221,7 +223,8 @@ model Child {
   plans         Plan[]
   relationships Relationship[]
   careRecords   CareRecord[]
-  staffTasks    StaffTask[]
+  staffTasks       StaffTask[]
+  recordEmbeddings RecordEmbedding[]
 
   @@unique([tenantId, pseudonymousId])
   @@index([tenantId, homeId])
@@ -315,12 +318,36 @@ model CareRecord {
   home       Home              @relation(fields: [homeId], references: [id])
   versions      RecordVersion[]
   standards     RecordStandard[]
-  notifications Notification[]
+  notifications    Notification[]
+  embeddings       RecordEmbedding[]
 
   @@index([tenantId, childId])
   @@index([tenantId, homeId])
   @@index([tenantId, type])
   @@map("care_record")
+}
+
+// T-071. FR-AI-4. DECISION-14. Stub vector width is 8 until an in-region model is confirmed.
+model RecordEmbedding {
+  id         String   @id @db.Uuid
+  tenantId   String   @map("tenant_id") @db.Uuid
+  recordId   String   @map("record_id") @db.Uuid
+  homeId     String   @map("home_id") @db.Uuid
+  childId    String   @map("child_id") @db.Uuid
+  modelId    String   @map("model_id")
+  embedding  Unsupported("vector(8)")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy  String?  @map("created_by") @db.Uuid
+
+  tenant Tenant     @relation(fields: [tenantId], references: [id])
+  record CareRecord @relation(fields: [recordId], references: [id])
+  home   Home       @relation(fields: [homeId], references: [id])
+  child  Child      @relation(fields: [childId], references: [id])
+
+  @@unique([recordId, modelId])
+  @@index([tenantId, homeId])
+  @@index([tenantId, childId])
+  @@map("record_embedding")
 }
 
 // T-027. FR-REC-9 / Reg 40 trail. Append-only except acknowledgement.
