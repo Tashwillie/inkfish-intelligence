@@ -65,6 +65,7 @@ model Tenant {
   reg44Visits             Reg44Visit[]
   reg44Recommendations    Reg44Recommendation[]
   recordEmbeddings        RecordEmbedding[]
+  aiOutputs               AiOutput[]
 
   @@map("tenant")
 }
@@ -87,8 +88,9 @@ model User {
   staffMembers       StaffMember[]
   courseAssignments  CourseAssignment[] @relation("CourseAssignmentUser")
   courseAttempts     CourseAttempt[]
-  complianceActions  ComplianceAction[]
+  complianceActions    ComplianceAction[]
   reg44Recommendations Reg44Recommendation[]
+  approvedAiOutputs    AiOutput[]             @relation("AiOutputApprover")
 
   @@unique([tenantId, email])
   @@index([tenantId])
@@ -119,6 +121,7 @@ model Home {
   reg44Visits       Reg44Visit[]
   reg44Recommendations Reg44Recommendation[]
   recordEmbeddings     RecordEmbedding[]
+  aiOutputs            AiOutput[]
 
   @@index([tenantId])
   @@map("home")
@@ -348,6 +351,34 @@ model RecordEmbedding {
   @@index([tenantId, homeId])
   @@index([tenantId, childId])
   @@map("record_embedding")
+}
+
+// T-073. FR-AI-3 / FR-AI-5. Drafts only. A named person decides.
+model AiOutput {
+  id              String    @id @db.Uuid
+  tenantId        String    @map("tenant_id") @db.Uuid
+  homeId          String    @map("home_id") @db.Uuid
+  outputType      String    @map("output_type")
+  promptVersion   String    @map("prompt_version")
+  modelId         String    @map("model_id")
+  inputRefs       String[]  @default([]) @map("input_refs") @db.Uuid
+  outputText      String    @map("output_text")
+  citedRecordIds  String[]  @default([]) @map("cited_record_ids") @db.Uuid
+  status          String    @default("draft")
+  approverId      String?   @map("approver_id") @db.Uuid
+  decidedAt       DateTime? @map("decided_at") @db.Timestamptz(6)
+  editDiff        String?   @map("edit_diff")
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy       String?   @map("created_by") @db.Uuid
+  updatedAt       DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant   Tenant @relation(fields: [tenantId], references: [id])
+  home     Home   @relation(fields: [homeId], references: [id])
+  approver User?  @relation("AiOutputApprover", fields: [approverId], references: [id])
+
+  @@index([tenantId, status, createdAt(sort: Desc)])
+  @@index([tenantId, homeId])
+  @@map("ai_output")
 }
 
 // T-027. FR-REC-9 / Reg 40 trail. Append-only except acknowledgement.

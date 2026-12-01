@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { Client } from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { closeRequestContext, withRequestContext, type RequestContext } from "../tenancy/public";
+import { createDraft, decideDraft } from "./drafts";
 import { searchSignedRecords, storeSignedEmbedding, stubEmbedding } from "./retrieval";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../../..");
@@ -139,9 +140,34 @@ describe("scoped retrieval", () => {
     expect(found.map((row) => row.recordId)).not.toContain(ids.recordSouth);
     expect(found.map((row) => row.recordId)).toContain(ids.recordNorth);
   });
+
+  it("keeps an AI draft until a named person approves it", async () => {
+    const draft = await withRequestContext(manager, (db) =>
+      createDraft(db, manager, {
+        homeId: ids.north,
+        outputType: "note",
+        promptVersion: "system-v1",
+        modelId: "stub",
+        outputText: "Home from school [rec:log].",
+      }),
+    );
+    expect(draft.status).toBe("draft");
+    expect(draft.approverId).toBeNull();
+    const decided = await withRequestContext(manager, (db) =>
+      decideDraft(db, manager, {
+        id: draft.id,
+        decision: "approved",
+        editedText: "Home from school, then tea [rec:log].",
+      }),
+    );
+    expect(decided.status).toBe("approved");
+    expect(decided.approverId).toBe(ids.user);
+    expect(decided.editDiff).toContain("---");
+  });
 });
 
 async function clear(owner: Client) {
+  await owner.query("DELETE FROM ai_output WHERE tenant_id = $1", [ids.tenant]);
   await owner.query("DELETE FROM record_embedding WHERE tenant_id = $1", [ids.tenant]);
   await owner.query("DELETE FROM care_record WHERE tenant_id = $1", [ids.tenant]);
   await owner.query("DELETE FROM child WHERE tenant_id = $1", [ids.tenant]);
