@@ -29,6 +29,8 @@ export function SettingsScreen({
   loadError,
   formError,
   saveThresholdAction,
+  aiEnabled = true,
+  saveAiAction,
 }: {
   summary: string;
   thresholds: readonly ThresholdItem[];
@@ -36,6 +38,8 @@ export function SettingsScreen({
   loadError: string | null;
   formError: string | null;
   saveThresholdAction: (formData: FormData) => void | Promise<void>;
+  aiEnabled?: boolean;
+  saveAiAction?: (formData: FormData) => void | Promise<void>;
 }) {
   return (
     <main className="flex flex-col gap-[18px]">
@@ -76,6 +80,18 @@ export function SettingsScreen({
             ]}
           />
         )}
+      </Card>
+
+      <Card title="Inkfish AI">
+        <p className="m-0 text-ink-slate">
+          Drafts are {aiEnabled ? "on" : "off"}. Bedrock is not used. Retention periods are not legally signed off.
+        </p>
+        {saveAiAction ? (
+          <form action={saveAiAction} className="mt-3">
+            <input type="hidden" name="aiEnabled" value={aiEnabled ? "false" : "true"} />
+            <Button type="submit">{aiEnabled ? "Turn drafts off" : "Turn drafts on"}</Button>
+          </form>
+        ) : null}
       </Card>
 
       <Card title="Compliance thresholds">

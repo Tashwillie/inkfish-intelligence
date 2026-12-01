@@ -4,7 +4,7 @@ import { AppShell } from "../../../components/app-shell";
 import { AccessDenied } from "../../../components/work-surface";
 import { guardPage } from "../../../lib/page-guard";
 import { sessionCookieName } from "../../../lib/session";
-import { saveThresholdAction } from "./actions";
+import { saveAiAction, saveThresholdAction } from "./actions";
 import { SettingsScreen, type OverdueItem, type ThresholdItem } from "./settings-screen";
 
 export const metadata = { title: "Settings · Inkfish Intelligence" };
@@ -19,7 +19,7 @@ export default async function SettingsPage({
   const params = await searchParams;
   const store = await cookies();
   const sealed = store.get(sessionCookieName)?.value;
-  const [thresholds, overdue] = await Promise.all([loadThresholds(sealed), loadOverdue(sealed)]);
+  const [thresholds, overdue, ai] = await Promise.all([loadThresholds(sealed), loadOverdue(sealed), loadAi(sealed)]);
   const loadError = !thresholds.ok ? thresholds.error : !overdue.ok ? overdue.error : null;
 
   return (
@@ -41,9 +41,26 @@ export default async function SettingsPage({
         loadError={loadError}
         formError={params.error ? decodeURIComponent(params.error) : null}
         saveThresholdAction={saveThresholdAction}
+        aiEnabled={ai}
+        {...(gate.session.role === "registered_manager" ? {} : { saveAiAction })}
       />
     </AppShell>
   );
+}
+
+async function loadAi(sealed: string | undefined): Promise<boolean> {
+  if (!sealed) return true;
+  try {
+    const response = await fetch(`${process.env.API_URL ?? "http://localhost:4000"}/settings/ai`, {
+      headers: { authorization: `Bearer ${sealed}` },
+      cache: "no-store",
+    });
+    if (!response.ok) return true;
+    const body = (await response.json()) as { aiEnabled?: boolean };
+    return body.aiEnabled !== false;
+  } catch {
+    return true;
+  }
 }
 
 async function loadThresholds(

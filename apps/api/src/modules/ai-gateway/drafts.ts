@@ -1,7 +1,7 @@
 // T-073. FR-AI-3 / FR-AI-5. Drafts only. A named person approves, edits or rejects.
 
 import { randomUUID } from "node:crypto";
-import { AccessDeniedError } from "../tenancy/public";
+import { AccessDeniedError, readAiEnabled } from "../tenancy/public";
 import type { RequestContext, RequestDb } from "../tenancy/public";
 
 export interface AiDraft {
@@ -44,6 +44,10 @@ export async function createDraft(
   input: CreateDraftInput,
 ): Promise<AiDraft> {
   if (!editors.has(context.role)) throw new AccessDeniedError();
+  const settings = await db.$queryRaw<Array<{ settings: unknown }>>`
+    SELECT settings FROM tenant WHERE id = ${context.tenantId}::uuid LIMIT 1
+  `;
+  if (!readAiEnabled(settings[0]?.settings)) throw new DraftValidationError("Inkfish AI is off for this organisation.");
   if (!uuidPattern.test(input.homeId)) throw new DraftValidationError("Choose a home.");
   const text = input.outputText.trim();
   if (text.length < 1 || text.length > 8000) throw new DraftValidationError("The draft needs text.");

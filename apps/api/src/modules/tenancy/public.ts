@@ -37,3 +37,4 @@ export type {
 } from "./directory";
 
 export { applySyntheticSeed, syntheticIds, syntheticOrganisation } from "./synthetic-seed";
+export { readAiEnabled } from "./ai-settings";
