@@ -52,7 +52,7 @@ The OpenAPI 3.1 file generated from the NestJS code is the binding contract. Thi
 | Agreements | `GET /agreements`, `POST /agreements` | App session | A signature date and a short reference. Commissioners can read their own row and cannot sign it. Web: `/portal/agreements` (FR-COM-4) |
 | Commissioner portal | `GET /portal/overview`, `GET /portal/children/{childId}`, `GET /portal/requests`, `POST /portal/requests`, `POST /portal/requests/reply` | App session | Approved shared packs only. The request thread is about a pack, not a placement referral. Views are audited. Web: `/portal`, `/portal/children/{childId}`, `/portal/requests` (FR-COM-2, FR-COM-3) |
 | Imports | `GET /imports`, `POST /imports`, `GET /imports/{id}`, `POST /imports/{id}/confirm` | App session | Staff, training, children, historic_records; nothing written until confirm (FR-WF-3 / FR-INT-3) |
-| Webhooks | `GET/POST/DELETE /webhooks` | `webhooks:manage` | Tenant Admin |
+| Webhooks | `GET/POST/DELETE /webhooks` | `webhooks:manage` | Tenant Admin. Delivery is the transactional outbox: HMAC of `timestamp.body`, retries with backoff, then failed. Payloads are ids (T-091) |
 
 ### A3 Webhooks
 

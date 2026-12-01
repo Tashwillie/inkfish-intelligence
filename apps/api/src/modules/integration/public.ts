@@ -2,6 +2,9 @@
 
 export const INTEGRATION_MODULE = "integration" as const;
 
+export { enqueueOutbox, OUTBOX_EVENTS } from "./outbox";
+export type { OutboxEventType } from "./outbox";
+
 // T-044. FR-WF-3 / FR-INT-3.
 export {
   confirmImport,

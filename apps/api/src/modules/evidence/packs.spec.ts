@@ -136,6 +136,7 @@ describe("evidence packs", () => {
 });
 
 async function clear(owner: Client) {
+  await owner.query("DELETE FROM outbox_event WHERE tenant_id = $1", [ids.tenant]);
   await owner.query("DELETE FROM commissioner_request WHERE tenant_id = $1", [ids.tenant]);
   await owner.query("DELETE FROM evidence_pack WHERE tenant_id = $1", [ids.tenant]);
   await owner.query("DELETE FROM care_record WHERE tenant_id = $1", [ids.tenant]);

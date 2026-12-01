@@ -97,6 +97,10 @@ const ids = {
   idempotencyOther: "00000000-0000-4000-8000-000000000e96",
   rateNorth: "00000000-0000-4000-8000-000000000e97",
   rateOther: "00000000-0000-4000-8000-000000000e98",
+  webhookNorth: "00000000-0000-4000-8000-000000000ea1",
+  webhookOther: "00000000-0000-4000-8000-000000000ea2",
+  outboxNorth: "00000000-0000-4000-8000-000000000ea3",
+  outboxOther: "00000000-0000-4000-8000-000000000ea4",
   childNorth: "00000000-0000-4000-8000-000000000181",
   childOther: "00000000-0000-4000-8000-000000000182",
   placementNorth: "00000000-0000-4000-8000-000000000183",
@@ -178,6 +182,8 @@ const smuggled = {
   api_access_token: "00000000-0000-4000-8000-000000000e9a",
   idempotency_key: "00000000-0000-4000-8000-000000000e9b",
   api_rate_bucket: "00000000-0000-4000-8000-000000000e9c",
+  webhook_subscription: "00000000-0000-4000-8000-000000000ea5",
+  outbox_event: "00000000-0000-4000-8000-000000000ea6",
   framework: "00000000-0000-4000-8000-000000000e11",
   regulation_ref: "00000000-0000-4000-8000-000000000e12",
   quality_standard: "00000000-0000-4000-8000-000000000e13",
@@ -471,6 +477,16 @@ const visible = {
   },
   api_rate_bucket: {
     wide: [ids.rateNorth],
+    north: [],
+    south: [],
+  },
+  webhook_subscription: {
+    wide: [ids.webhookNorth],
+    north: [],
+    south: [],
+  },
+  outbox_event: {
+    wide: [ids.outboxNorth],
     north: [],
     south: [],
   },
@@ -1242,6 +1258,18 @@ describe("isolation attempts", () => {
       [ids.rateNorth, ids.rateOther, ids.tenantA, ids.tenantB, ids.apiClientNorth, ids.apiClientOther],
     );
     await owner.query(
+      `INSERT INTO webhook_subscription (id, tenant_id, url, events, secret, created_by) VALUES
+        ($1, $3, 'https://north.example.test/hook', ARRAY['record.signed'], 'north-secret', $5),
+        ($2, $4, 'https://other.example.test/hook', ARRAY['record.signed'], 'other-secret', $6)`,
+      [ids.webhookNorth, ids.webhookOther, ids.tenantA, ids.tenantB, ids.userRi, ids.userOther],
+    );
+    await owner.query(
+      `INSERT INTO outbox_event (id, tenant_id, event_type, payload) VALUES
+        ($1, $3, 'record.signed', '{"recordId":"00000000-0000-4000-8000-0000000001c1"}'::jsonb),
+        ($2, $4, 'record.signed', '{"recordId":"00000000-0000-4000-8000-0000000001c2"}'::jsonb)`,
+      [ids.outboxNorth, ids.outboxOther, ids.tenantA, ids.tenantB],
+    );
+    await owner.query(
       `INSERT INTO framework (id, tenant_id, code, version, title, status, effective_from) VALUES
         ($1, $3, 'TEST-FW', 1, 'North framework', 'active', '2026-04-01'),
         ($2, $4, 'TEST-FW', 1, 'Other framework', 'active', '2026-04-01')`,
@@ -1832,6 +1860,24 @@ describe("isolation attempts", () => {
           200,
           '{}'::jsonb
         )`,
+      webhook_subscription: Prisma.sql`INSERT INTO webhook_subscription
+        (id, tenant_id, url, events, secret, created_by)
+        VALUES (
+          ${smuggled.webhook_subscription}::uuid,
+          ${ids.tenantB}::uuid,
+          'https://smuggled.example.test/hook',
+          ARRAY['record.signed']::text[],
+          'smuggled-secret',
+          ${ids.userOther}::uuid
+        )`,
+      outbox_event: Prisma.sql`INSERT INTO outbox_event
+        (id, tenant_id, event_type, payload)
+        VALUES (
+          ${smuggled.outbox_event}::uuid,
+          ${ids.tenantB}::uuid,
+          'record.signed',
+          '{"recordId":"00000000-0000-4000-8000-0000000001c2"}'::jsonb
+        )`,
       api_rate_bucket: Prisma.sql`INSERT INTO api_rate_bucket
         (id, tenant_id, api_client_id, window_start, hits)
         VALUES (
@@ -1949,6 +1995,14 @@ async function deleteFixtures(owner: Client) {
   await owner.query("DELETE FROM record_embedding WHERE tenant_id = ANY($1::uuid[]) OR id = $2", [
     tenants,
     smuggled.record_embedding,
+  ]);
+  await owner.query("DELETE FROM outbox_event WHERE tenant_id = ANY($1::uuid[]) OR id = $2", [
+    tenants,
+    smuggled.outbox_event,
+  ]);
+  await owner.query("DELETE FROM webhook_subscription WHERE tenant_id = ANY($1::uuid[]) OR id = $2", [
+    tenants,
+    smuggled.webhook_subscription,
   ]);
   await owner.query("DELETE FROM idempotency_key WHERE tenant_id = ANY($1::uuid[]) OR id = $2", [
     tenants,

@@ -2,6 +2,7 @@
 // A pack is record ids only. A commissioner cannot see it until it is approved and shared.
 
 import { randomUUID } from "node:crypto";
+import { enqueueOutbox } from "../integration/public";
 import { AccessDeniedError } from "../tenancy/public";
 import type { RequestContext, RequestDb } from "../tenancy/public";
 
@@ -117,7 +118,9 @@ export async function approveEvidencePack(db: RequestDb, context: RequestContext
       AND status = 'draft'
   `;
   if (Number(updated) !== 1) throw new PackValidationError("Only a draft can be approved.");
-  return getEvidencePack(db, context, packId);
+  const pack = await getEvidencePack(db, context, packId);
+  await enqueueOutbox(db, context, "evidence_pack.approved", { evidencePackId: pack.id, childId: pack.childId });
+  return pack;
 }
 
 export async function shareEvidencePack(
