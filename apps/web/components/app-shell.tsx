@@ -7,6 +7,7 @@ import { BottomNav } from "./bottom-nav";
 import { OfflineBanner } from "./sync-status";
 import { OfflineProvider } from "./offline-provider";
 import { SideNav } from "./side-nav";
+import type { NavMode } from "./navigation";
 import { TopBar } from "./top-bar";
 
 const defaultSyncApi = {
@@ -22,6 +23,7 @@ export function AppShell({
   account,
   activeLabel,
   houseId,
+  navMode = "provider",
 }: {
   crumbs: readonly [string, string];
   context: string;
@@ -29,6 +31,7 @@ export function AppShell({
   account?: { name: string; role: string; initials: string; scope: string };
   activeLabel?: string;
   houseId?: string | null;
+  navMode?: NavMode;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -42,7 +45,7 @@ export function AppShell({
           id="app-navigation"
           className={`${menuOpen ? "fixed z-30" : "hidden"} top-3 left-3 min-[901px]:sticky min-[901px]:top-0 min-[901px]:block min-[901px]:w-[264px] min-[901px]:shrink-0 min-[901px]:py-3 min-[901px]:pl-3`}
         >
-          <SideNav mode="provider" {...(account && activeLabel ? { activeLabel, scope: account.scope } : account ? { scope: account.scope } : {})} />
+          <SideNav mode={navMode} {...(account && activeLabel ? { activeLabel, scope: account.scope } : account ? { scope: account.scope } : {})} />
         </div>
         <div className="flex min-w-0 flex-1 flex-col">
           <TopBar crumbs={crumbs} menuOpen={menuOpen} onMenu={() => setMenuOpen((open) => !open)} {...(account ? { account } : {})} />

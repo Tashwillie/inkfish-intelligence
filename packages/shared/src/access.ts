@@ -85,6 +85,7 @@ export type AppPage =
   | "ask"
   | "reports"
   | "evidence_packs"
+  | "agreements"
   | "my_learning";
 
 export type PageCopy = { title: string; summary: string };
@@ -218,6 +219,14 @@ export function canOpenPage(actor: AccessActor, page: AppPage, homeId?: string):
   }
   if (page === "group") return actor.role === "responsible_individual";
   if (page === "portal") return actor.role === "commissioner";
+  if (page === "agreements") {
+    return (
+      actor.role === "commissioner" ||
+      actor.role === "registered_manager" ||
+      actor.role === "responsible_individual" ||
+      actor.role === "tenant_admin"
+    );
+  }
   if (page === "data_import" || page === "settings") {
     return (
       actor.role === "tenant_admin" ||
@@ -379,6 +388,12 @@ export function pageCopy(actor: AccessActor, page: AppPage, homeId?: string): Pa
   }
   if (page === "group") {
     return { title: "Group overview", summary: "You oversee every home in this organisation." };
+  }
+  if (page === "agreements") {
+    return {
+      title: "Agreements and access",
+      summary: "Children's records stay closed until a signed data sharing agreement is on file. The agreement text is kept outside this product.",
+    };
   }
   if (page === "portal") {
     return {
@@ -616,6 +631,7 @@ function pagePath(page: AppPage): string {
   if (page === "evidence_packs") return "/evidence-packs";
   if (page === "group") return "/group";
   if (page === "portal") return "/portal";
+  if (page === "agreements") return "/portal/agreements";
   return "/admin/users";
 }
 

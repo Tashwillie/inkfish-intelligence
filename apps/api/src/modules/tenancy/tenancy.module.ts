@@ -1,10 +1,11 @@
 import { Module } from "@nestjs/common";
 import { AccountController } from "./account.controller";
+import { AgreementsController } from "./agreements.controller";
 import { SessionGuard } from "./session-guard";
 import { UsersController } from "./users.controller";
 
 @Module({
-  controllers: [UsersController, AccountController],
+  controllers: [UsersController, AccountController, AgreementsController],
   providers: [SessionGuard],
 })
 export class TenancyModule {}

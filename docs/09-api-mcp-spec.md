@@ -49,6 +49,7 @@ The OpenAPI 3.1 file generated from the NestJS code is the binding contract. Thi
 | Compliance | `GET /compliance/readiness`, `GET /compliance/actions`, `GET /compliance/reg44`, `POST /compliance/reg44`, `POST /compliance/reg44/{id}/recommendations`, `GET /compliance/overdue`, `GET /compliance/thresholds`, `PUT /compliance/thresholds`, `GET /compliance/group` | App session | Reg 44 visits are logged by the manager (DECISION-12). Group overview is the latest red, amber and green per home. |
 | Retrieval | Internal `searchSignedRecords` | App session | Signed-record embeddings. Home and child filters run before vector distance (T-071, DECISION-14 stub width 8). |
 | Evidence packs | `GET /evidence-packs`, `GET /evidence-packs/{id}`, `POST /evidence-packs`, `POST /evidence-packs/{id}/approve`, `POST /evidence-packs/{id}/share` | App session (managers); `evidence:read` for approved packs | Contents are signed record ids. Share only after approval, and only with one authority (FR-COM-1, FR-COM-2). Web: `/evidence-packs` |
+| Agreements | `GET /agreements`, `POST /agreements` | App session | A signature date and a short reference. Commissioners can read their own row and cannot sign it. Web: `/portal/agreements` (FR-COM-4) |
 | Imports | `GET /imports`, `POST /imports`, `GET /imports/{id}`, `POST /imports/{id}/confirm` | App session | Staff, training, children, historic_records; nothing written until confirm (FR-WF-3 / FR-INT-3) |
 | Webhooks | `GET/POST/DELETE /webhooks` | `webhooks:manage` | Tenant Admin |
 
