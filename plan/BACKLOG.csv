@@ -45,7 +45,7 @@ T-061,M6,Phase 2 Core build,"Rule pack v1 in packages/rules for the 2015 Regulat
 T-062,M6,Phase 2 Core build,Rule runner: nightly BullMQ job per tenant and on-save checks; result history; create and close Actions,,,"FR-CMP-2, FR-CMP-3",07 §5,Done
 T-063,M6,Phase 2 Core build,"Overdue tracking (Reg 44, Reg 45, supervision, training, plan reviews) and notification thresholds",A5 Settings & AI,design/screens/Settings.html,"FR-CMP-4, FR-CMP-5",04 F4,Done
 T-064,M6,Phase 2 Core build,Ofsted readiness and standard detail screens,Q1 Ofsted readiness; Q2 Standard detail,design/screens/Readiness.html; design/screens/StandardDetail.html,FR-CMP-2,03 J3,Done
-T-065,M6,Phase 2 Core build,Actions board and list,Q3 Actions,design/screens/Actions.html,FR-CMP-3,04 F4,To do
+T-065,M6,Phase 2 Core build,Actions board and list,Q3 Actions,design/screens/Actions.html,FR-CMP-3,04 F4,Done
 T-066,M6,Phase 2 Core build,"Reg 44 visits: log visits and reports, turn recommendations into actions",Q5 Reg 44 visits,design/screens/Reg44.html,FR-CMP-4,05,To do
 T-067,M6,Phase 2 Core build,House dashboard and group overview from live data,G3 House dashboard; G1 Group overview,design/screens/HouseDashboard.html; design/screens/GroupOverview.html,"FR-CMP-2, FR-WF-1",27 §3,To do
 T-070,M7,"Phase 3 AI, portal, MCP","AI service: FastAPI app, model gateway with bedrock (eu-west-2) and stub providers, versioned prompt files",,,"FR-AI-4, NFR-13","11 §4-6, ADR-009",To do

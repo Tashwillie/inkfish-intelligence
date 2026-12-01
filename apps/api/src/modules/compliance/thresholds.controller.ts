@@ -17,6 +17,7 @@ import {
   type RequestContext,
   type RequestDb,
 } from "../tenancy/public";
+import { listActions } from "./actions-board";
 import { readinessBoard } from "./readiness";
 import { londonDay } from "./runner";
 import {
@@ -30,6 +31,16 @@ import {
 @UseGuards(SessionGuard)
 export class ThresholdsController {
   // T-063. FR-CMP-4 / FR-CMP-5.
+  @Get("actions")
+  async actions(@Req() request: AuditRequest) {
+    const actor = requiredActor(request);
+    return withActor(actor, async (db) => {
+      const items = await listActions(db, actor);
+      await writeAudit(db, actor, "read", "compliance_action", actor.tenantId);
+      return { items };
+    });
+  }
+
   @Get("readiness")
   async readiness(@Req() request: AuditRequest) {
     const actor = requiredActor(request);

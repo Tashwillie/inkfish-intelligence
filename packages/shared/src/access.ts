@@ -78,6 +78,7 @@ export type AppPage =
   | "settings"
   | "readiness"
   | "standard_detail"
+  | "actions"
   | "my_learning";
 
 export type PageCopy = { title: string; summary: string };
@@ -192,7 +193,8 @@ export function canOpenPage(actor: AccessActor, page: AppPage, homeId?: string):
     page === "courses" ||
     page === "training_matrix" ||
     page === "readiness" ||
-    page === "standard_detail"
+    page === "standard_detail" ||
+    page === "actions"
   ) {
     return actor.role === "registered_manager" || actor.role === "responsible_individual";
   }
@@ -299,6 +301,12 @@ export function pageCopy(actor: AccessActor, page: AppPage, homeId?: string): Pa
       title: "Training matrix",
       summary:
         "Mandatory training by role. A pass issues a certificate. Expiry turns amber within 30 days, then red. Level 3 and Level 5 timescales are editable and not yet verified.",
+    };
+  }
+  if (page === "actions") {
+    return {
+      title: "Actions",
+      summary: "Opened when a check is red or amber, and closed when a later check is green.",
     };
   }
   if (page === "readiness" || page === "standard_detail") {
@@ -552,6 +560,7 @@ function pagePath(page: AppPage): string {
   if (page === "data_import") return "/admin/import";
   if (page === "settings") return "/admin/settings";
   if (page === "readiness" || page === "standard_detail") return "/quality";
+  if (page === "actions") return "/actions";
   if (page === "group") return "/group";
   if (page === "portal") return "/portal";
   return "/admin/users";

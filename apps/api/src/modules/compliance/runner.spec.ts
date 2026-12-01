@@ -8,6 +8,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { closeRequestContext, withRequestContext, type RequestContext } from "../tenancy/public";
 import { complianceJobId, listTenantRunners, nightlyRepeat } from "./nightly";
 import { londonDay, runNightlyCompliance } from "./runner";
+import { listActions } from "./actions-board";
 import { readinessBoard } from "./readiness";
 import { listOverdue } from "./thresholds";
 
@@ -163,6 +164,9 @@ describe("nightly compliance run", () => {
     expect(board.results.some((item) => item.ruleCode === "QS1-DAILY-LOG" && item.evidenceRecordIds.length > 0)).toBe(
       true,
     );
+    const actions = await withRequestContext(ri, (db) => listActions(db, ri));
+    expect(actions.some((item) => item.status === "closed" && item.ruleCode === "QS1-DAILY-LOG")).toBe(true);
+    expect(actions.some((item) => item.status === "open")).toBe(true);
   });
 });
 
