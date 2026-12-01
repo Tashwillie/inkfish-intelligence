@@ -62,6 +62,8 @@ model Tenant {
   ruleResults             RuleResult[]
   complianceActions       ComplianceAction[]
   complianceThresholds    ComplianceThreshold[]
+  reg44Visits             Reg44Visit[]
+  reg44Recommendations    Reg44Recommendation[]
 
   @@map("tenant")
 }
@@ -85,6 +87,7 @@ model User {
   courseAssignments  CourseAssignment[] @relation("CourseAssignmentUser")
   courseAttempts     CourseAttempt[]
   complianceActions  ComplianceAction[]
+  reg44Recommendations Reg44Recommendation[]
 
   @@unique([tenantId, email])
   @@index([tenantId])
@@ -112,6 +115,8 @@ model Home {
   courseAssignments CourseAssignment[] @relation("CourseAssignmentHome")
   ruleResults       RuleResult[]
   complianceActions ComplianceAction[]
+  reg44Visits       Reg44Visit[]
+  reg44Recommendations Reg44Recommendation[]
 
   @@index([tenantId])
   @@map("home")
@@ -599,9 +604,10 @@ model ComplianceAction {
   createdBy       String?   @map("created_by") @db.Uuid
   updatedAt       DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  tenant Tenant @relation(fields: [tenantId], references: [id])
-  home   Home   @relation(fields: [homeId], references: [id])
-  owner  User   @relation(fields: [ownerId], references: [id])
+  tenant          Tenant                @relation(fields: [tenantId], references: [id])
+  home            Home                  @relation(fields: [homeId], references: [id])
+  owner           User                  @relation(fields: [ownerId], references: [id])
+  recommendations Reg44Recommendation[]
 
   @@index([tenantId, homeId, status, dueAt])
   @@index([tenantId, ownerId, status])
@@ -625,6 +631,57 @@ model ComplianceThreshold {
   @@unique([tenantId, code])
   @@index([tenantId])
   @@map("compliance_threshold")
+}
+
+// T-066. FR-CMP-4. DECISION-12. Manager-logged independent visits. No visitor account.
+model Reg44Visit {
+  id                  String    @id @db.Uuid
+  tenantId            String    @map("tenant_id") @db.Uuid
+  homeId              String    @map("home_id") @db.Uuid
+  visitedOn           DateTime  @map("visited_on") @db.Date
+  visitorName         String    @map("visitor_name")
+  visitType           String    @map("visit_type")
+  childrenSpokenTo    Int       @default(0) @map("children_spoken_to")
+  childrenLivingThere Int       @default(0) @map("children_living_there")
+  reportReceivedOn    DateTime? @map("report_received_on") @db.Date
+  sentToOfstedOn      DateTime? @map("sent_to_ofsted_on") @db.Date
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy           String?   @map("created_by") @db.Uuid
+  updatedAt           DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant          Tenant                @relation(fields: [tenantId], references: [id])
+  home            Home                  @relation(fields: [homeId], references: [id])
+  recommendations Reg44Recommendation[]
+
+  @@index([tenantId, homeId, visitedOn(sort: Desc)])
+  @@map("reg44_visit")
+}
+
+model Reg44Recommendation {
+  id           String   @id @db.Uuid
+  tenantId     String   @map("tenant_id") @db.Uuid
+  visitId      String   @map("visit_id") @db.Uuid
+  homeId       String   @map("home_id") @db.Uuid
+  body         String
+  standardCode String   @map("standard_code")
+  ownerId      String   @map("owner_id") @db.Uuid
+  dueOn        DateTime @map("due_on") @db.Date
+  response     String?
+  status       String   @default("open")
+  actionId     String?  @map("action_id") @db.Uuid
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy    String?  @map("created_by") @db.Uuid
+  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant Tenant            @relation(fields: [tenantId], references: [id])
+  visit  Reg44Visit        @relation(fields: [visitId], references: [id])
+  home   Home              @relation(fields: [homeId], references: [id])
+  owner  User              @relation(fields: [ownerId], references: [id])
+  action ComplianceAction? @relation(fields: [actionId], references: [id])
+
+  @@index([tenantId, visitId])
+  @@index([tenantId, status, dueOn])
+  @@map("reg44_recommendation")
 }
 
 // T-032 / T-040. DECISION-22. Task table for workforce (FR-WF-1).

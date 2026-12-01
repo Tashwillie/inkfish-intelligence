@@ -20,7 +20,7 @@ export async function runNightlyCompliance(
   now = new Date(),
 ): Promise<ComplianceRunSummary> {
   const today = londonDay(now);
-  const facts = await loadFacts(db, today, addDays(today, -1));
+  const facts = await loadFacts(db, today, addDays(today, -1), previousMonth(today));
   return persistJudgements(db, context, facts, "nightly");
 }
 
@@ -206,7 +206,12 @@ async function ensurePack(db: RequestDb, context: RequestContext): Promise<strin
   return id;
 }
 
-async function loadFacts(db: RequestDb, today: string, logDay: string): Promise<ComplianceFacts> {
+async function loadFacts(
+  db: RequestDb,
+  today: string,
+  logDay: string,
+  reg44Month: string,
+): Promise<ComplianceFacts> {
   const children = await db.$queryRaw<
     Array<{
       id: string;
@@ -250,6 +255,7 @@ async function loadFacts(db: RequestDb, today: string, logDay: string): Promise<
       overdue: boolean;
       expiring: boolean;
       evidence_ids: string[] | null;
+      reg44_ids: string[] | null;
     }>
   >`
     SELECT
@@ -259,7 +265,8 @@ async function loadFacts(db: RequestDb, today: string, logDay: string): Promise<
       COALESCE(training.certs, 0)::int AS certs,
       COALESCE(training.overdue, false) AS overdue,
       COALESCE(training.expiring, false) AS expiring,
-      training.evidence_ids
+      training.evidence_ids,
+      reg44.ids AS reg44_ids
     FROM home AS h
     LEFT JOIN LATERAL (
       SELECT s.id, s.next_due
@@ -282,6 +289,13 @@ async function loadFacts(db: RequestDb, today: string, logDay: string): Promise<
       WHERE h.id = ANY (sm.home_ids)
         AND sm.leave_date IS NULL
     ) AS training ON true
+    LEFT JOIN LATERAL (
+      SELECT array_agg(v.id::text) AS ids
+      FROM reg44_visit AS v
+      WHERE v.home_id = h.id
+        AND to_char(v.visited_on, 'YYYY-MM') = ${reg44Month}
+        AND v.report_received_on IS NOT NULL
+    ) AS reg44 ON true
     ORDER BY h.id
   `;
   return {
@@ -300,6 +314,8 @@ async function loadFacts(db: RequestDb, today: string, logDay: string): Promise<
       supervisionId: row.supervision_id,
       trainingState: trainingState(row.certs, row.overdue, row.expiring),
       trainingEvidenceIds: row.evidence_ids ?? [],
+      reg44Month,
+      reg44ReportIds: row.reg44_ids ?? [],
     })),
   };
 }
@@ -313,6 +329,13 @@ function trainingState(
   if (overdue) return "overdue";
   if (expiring) return "expiring";
   return "in_date";
+}
+
+export function previousMonth(today: string): string {
+  const year = Number(today.slice(0, 4));
+  const month = Number(today.slice(5, 7));
+  const date = new Date(Date.UTC(year, month - 2, 1));
+  return date.toISOString().slice(0, 7);
 }
 
 export function londonDay(now: Date): string {

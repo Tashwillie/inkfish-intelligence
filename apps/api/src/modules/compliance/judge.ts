@@ -3,6 +3,7 @@
 import {
   dailyLogRule,
   planReviewRule,
+  reg44Rule,
   supervisionRule,
   trainingCurrentRule,
   type RuleOutcome,
@@ -33,6 +34,8 @@ export interface ComplianceFacts {
     supervisionId: string | null;
     trainingState: "in_date" | "expiring" | "overdue" | null;
     trainingEvidenceIds: readonly string[];
+    reg44Month?: string;
+    reg44ReportIds?: readonly string[] | null;
   }[];
 }
 
@@ -92,6 +95,21 @@ export function judgeFacts(facts: ComplianceFacts): Judgement[] {
       homeId: home.id,
       outcome: training,
     });
+    if (home.reg44Month) {
+      const visit = reg44Rule({
+        month: home.reg44Month,
+        today: facts.today,
+        reportRecordIds: home.reg44ReportIds ?? null,
+      });
+      judgements.push({
+        ruleCode: "QS8-REG44",
+        regulationReference: visit.regulationReference,
+        scopeType: "home",
+        scopeId: home.id,
+        homeId: home.id,
+        outcome: visit,
+      });
+    }
   }
   return judgements;
 }

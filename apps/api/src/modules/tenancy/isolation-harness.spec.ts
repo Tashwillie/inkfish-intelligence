@@ -76,6 +76,10 @@ const ids = {
   complianceActionOther: "00000000-0000-4000-8000-000000000e28",
   thresholdNorth: "00000000-0000-4000-8000-000000000e41",
   thresholdOther: "00000000-0000-4000-8000-000000000e42",
+  reg44VisitNorth: "00000000-0000-4000-8000-000000000e51",
+  reg44VisitOther: "00000000-0000-4000-8000-000000000e52",
+  reg44RecommendationNorth: "00000000-0000-4000-8000-000000000e53",
+  reg44RecommendationOther: "00000000-0000-4000-8000-000000000e54",
   childNorth: "00000000-0000-4000-8000-000000000181",
   childOther: "00000000-0000-4000-8000-000000000182",
   placementNorth: "00000000-0000-4000-8000-000000000183",
@@ -147,6 +151,8 @@ const smuggled = {
   rule_result: "00000000-0000-4000-8000-000000000e33",
   compliance_action: "00000000-0000-4000-8000-000000000e34",
   compliance_threshold: "00000000-0000-4000-8000-000000000e43",
+  reg44_visit: "00000000-0000-4000-8000-000000000e55",
+  reg44_recommendation: "00000000-0000-4000-8000-000000000e56",
   framework: "00000000-0000-4000-8000-000000000e11",
   regulation_ref: "00000000-0000-4000-8000-000000000e12",
   quality_standard: "00000000-0000-4000-8000-000000000e13",
@@ -390,6 +396,16 @@ const visible = {
   },
   compliance_threshold: {
     wide: [ids.thresholdNorth],
+    north: [],
+    south: [],
+  },
+  reg44_visit: {
+    wide: [ids.reg44VisitNorth],
+    north: [],
+    south: [],
+  },
+  reg44_recommendation: {
+    wide: [ids.reg44RecommendationNorth],
     north: [],
     south: [],
   },
@@ -1021,6 +1037,43 @@ describe("isolation attempts", () => {
       [ids.thresholdNorth, ids.thresholdOther, ids.tenantA, ids.tenantB, ids.userRi, ids.userOther],
     );
     await owner.query(
+      `INSERT INTO reg44_visit (
+        id, tenant_id, home_id, visited_on, visitor_name, visit_type,
+        children_spoken_to, children_living_there, report_received_on, created_by
+      ) VALUES
+        ($1, $3, $5, '2026-11-12', 'Pat Ellis', 'unannounced', 1, 1, '2026-11-18', $7),
+        ($2, $4, $6, '2026-11-12', 'Pat Ellis', 'unannounced', 1, 1, '2026-11-18', $8)`,
+      [
+        ids.reg44VisitNorth,
+        ids.reg44VisitOther,
+        ids.tenantA,
+        ids.tenantB,
+        ids.homeA,
+        ids.homeB,
+        ids.userRi,
+        ids.userOther,
+      ],
+    );
+    await owner.query(
+      `INSERT INTO reg44_recommendation (
+        id, tenant_id, visit_id, home_id, body, standard_code, owner_id, due_on, status, created_by
+      ) VALUES
+        ($1, $3, $5, $7, 'Record a fire drill', 'QS7', $9, '2026-12-01', 'open', $9),
+        ($2, $4, $6, $8, 'Record a fire drill', 'QS7', $10, '2026-12-01', 'open', $10)`,
+      [
+        ids.reg44RecommendationNorth,
+        ids.reg44RecommendationOther,
+        ids.tenantA,
+        ids.tenantB,
+        ids.reg44VisitNorth,
+        ids.reg44VisitOther,
+        ids.homeA,
+        ids.homeB,
+        ids.userRi,
+        ids.userOther,
+      ],
+    );
+    await owner.query(
       `INSERT INTO framework (id, tenant_id, code, version, title, status, effective_from) VALUES
         ($1, $3, 'TEST-FW', 1, 'North framework', 'active', '2026-04-01'),
         ($2, $4, 'TEST-FW', 1, 'Other framework', 'active', '2026-04-01')`,
@@ -1518,6 +1571,32 @@ describe("isolation attempts", () => {
           'count',
           ${ids.userOther}::uuid
         )`,
+      reg44_visit: Prisma.sql`INSERT INTO reg44_visit
+        (id, tenant_id, home_id, visited_on, visitor_name, visit_type, children_spoken_to, children_living_there, created_by)
+        VALUES (
+          ${smuggled.reg44_visit}::uuid,
+          ${ids.tenantB}::uuid,
+          ${ids.homeB}::uuid,
+          '2026-11-01'::date,
+          'Smuggled Visitor',
+          'announced',
+          0,
+          0,
+          ${ids.userOther}::uuid
+        )`,
+      reg44_recommendation: Prisma.sql`INSERT INTO reg44_recommendation
+        (id, tenant_id, visit_id, home_id, body, standard_code, owner_id, due_on, created_by)
+        VALUES (
+          ${smuggled.reg44_recommendation}::uuid,
+          ${ids.tenantB}::uuid,
+          ${ids.reg44VisitOther}::uuid,
+          ${ids.homeB}::uuid,
+          'Smuggled recommendation',
+          'QS1',
+          ${ids.userOther}::uuid,
+          '2026-12-01'::date,
+          ${ids.userOther}::uuid
+        )`,
     };
     const discovered = await forcedTables(owner);
     expect(missingCoverage(discovered, Object.keys(writes))).toEqual([]);
@@ -1603,6 +1682,14 @@ async function deleteFixtures(owner: Client) {
   await owner.query("DELETE FROM compliance_threshold WHERE tenant_id = ANY($1::uuid[]) OR id = $2", [
     tenants,
     smuggled.compliance_threshold,
+  ]);
+  await owner.query("DELETE FROM reg44_recommendation WHERE tenant_id = ANY($1::uuid[]) OR id = $2", [
+    tenants,
+    smuggled.reg44_recommendation,
+  ]);
+  await owner.query("DELETE FROM reg44_visit WHERE tenant_id = ANY($1::uuid[]) OR id = $2", [
+    tenants,
+    smuggled.reg44_visit,
   ]);
   await owner.query("DELETE FROM rule_result WHERE tenant_id = ANY($1::uuid[]) OR id = $2", [
     tenants,

@@ -9,6 +9,7 @@ import { closeRequestContext, withRequestContext, type RequestContext } from "..
 import { complianceJobId, listTenantRunners, nightlyRepeat } from "./nightly";
 import { londonDay, runNightlyCompliance } from "./runner";
 import { listActions } from "./actions-board";
+import { addReg44Recommendation, logReg44Visit } from "./reg44";
 import { readinessBoard } from "./readiness";
 import { listOverdue } from "./thresholds";
 
@@ -168,10 +169,37 @@ describe("nightly compliance run", () => {
     expect(actions.some((item) => item.status === "closed" && item.ruleCode === "QS1-DAILY-LOG")).toBe(true);
     expect(actions.some((item) => item.status === "open")).toBe(true);
   });
+
+  it("turns a Reg 44 recommendation into an action without a visitor account", async () => {
+    const visit = await withRequestContext(ri, (db) =>
+      logReg44Visit(db, ri, {
+        homeId: ids.home,
+        visitedOn: "2026-11-12",
+        visitorName: "Pat Ellis",
+        visitType: "unannounced",
+        childrenSpokenTo: 0,
+        childrenLivingThere: 0,
+        reportReceivedOn: "2026-11-18",
+      }),
+    );
+    const recommendation = await withRequestContext(ri, (db) =>
+      addReg44Recommendation(db, ri, visit.id, {
+        body: "Record a fire drill",
+        standardCode: "QS7",
+        ownerId: ids.user,
+        dueOn: "2026-12-20",
+      }),
+    );
+    expect(recommendation.actionId).toBeTruthy();
+    const actions = await withRequestContext(ri, (db) => listActions(db, ri));
+    expect(actions.some((item) => item.id === recommendation.actionId && item.source === "reg44")).toBe(true);
+  });
 });
 
 async function clear(owner: Client) {
   await owner.query("DELETE FROM audit_event WHERE tenant_id = $1", [ids.tenant]);
+  await owner.query("DELETE FROM reg44_recommendation WHERE tenant_id = $1", [ids.tenant]);
+  await owner.query("DELETE FROM reg44_visit WHERE tenant_id = $1", [ids.tenant]);
   await owner.query("DELETE FROM compliance_action WHERE tenant_id = $1", [ids.tenant]);
   await owner.query("DELETE FROM rule_result WHERE tenant_id = $1", [ids.tenant]);
   await owner.query("DELETE FROM rule_run WHERE tenant_id = $1", [ids.tenant]);
