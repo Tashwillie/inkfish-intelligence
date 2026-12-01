@@ -6,7 +6,7 @@ import { randomUUID } from "node:crypto";
 import { AccessDeniedError } from "../tenancy/public";
 import type { RequestContext, RequestDb } from "../tenancy/public";
 import { decryptUtf8, ensureTenantFieldKeys, getYoungPersonSummary } from "../child/public";
-import { qualityStandardPack } from "../compliance/public";
+import { qualityStandardPack, runOnSave } from "../compliance/public";
 import { RecordBodyValidationError, validateBody } from "./validate-body";
 import { isStandardCode, type StandardCode } from "./record-types";
 
@@ -95,7 +95,8 @@ export async function listDailyLogs(
 ): Promise<DailyLogsList> {
   assertCareAccess(context);
   const keys = await ensureTenantFieldKeys(db, context.tenantId);
-  const homeId = filter.homeId && uuidPattern.test(filter.homeId) ? filter.homeId.toLowerCase() : null;
+  const homeId =
+    filter.homeId && uuidPattern.test(filter.homeId) ? filter.homeId.toLowerCase() : null;
   const date = filter.date && /^\d{4}-\d{2}-\d{2}$/.test(filter.date) ? filter.date : null;
   const status = filter.status ?? "all";
   const mine = filter.mine === true;
@@ -260,7 +261,8 @@ export async function saveDailyLogDraft(
 
   if (recordId) {
     const existing = await getDailyLog(db, context, recordId);
-    if (existing.status !== "draft") throw new RecordBodyValidationError("Only a draft can be edited.");
+    if (existing.status !== "draft")
+      throw new RecordBodyValidationError("Only a draft can be edited.");
     if (existing.authorId !== context.userId && context.role === "residential_support_worker") {
       throw new AccessDeniedError();
     }
@@ -330,7 +332,8 @@ export async function submitDailyLog(
   const staffPresent =
     input?.staffPresent ??
     (typeof existing.body.staff_present === "string" ? existing.body.staff_present : undefined);
-  const notes = input?.notes ?? (typeof existing.body.notes === "string" ? existing.body.notes : undefined);
+  const notes =
+    input?.notes ?? (typeof existing.body.notes === "string" ? existing.body.notes : undefined);
   if (childWords !== undefined) merged.childWords = childWords;
   if (staffPresent !== undefined) merged.staffPresent = staffPresent;
   if (notes !== undefined) merged.notes = notes;
@@ -384,6 +387,13 @@ export async function signDailyLog(
     WHERE id = ${existing.id}::uuid
       AND status = 'submitted'
   `;
+  // T-062. FR-CMP-2. On-save check for this signed log. Same transaction.
+  await runOnSave(db, context, {
+    recordType: "daily_log",
+    childId: existing.childId,
+    homeId: existing.homeId,
+    occurredAt: existing.occurredAt,
+  });
   return getDailyLog(db, context, existing.id);
 }
 

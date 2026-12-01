@@ -11,3 +11,6 @@ export {
 } from "./framework-pack";
 
 export { seedFrameworkPack, stableId } from "./seed-framework";
+export { runNightlyCompliance, runOnSave } from "./runner";
+export type { ComplianceRunSummary } from "./runner";
+export { COMPLIANCE_QUEUE, complianceJobId, listTenantRunners, nightlyRepeat } from "./nightly";

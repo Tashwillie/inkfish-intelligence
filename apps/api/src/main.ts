@@ -12,6 +12,14 @@ async function bootstrap(): Promise<void> {
   app.enableCors({ origin: webOrigin, credentials: true });
   const port = Number(process.env.PORT ?? 4000);
   await app.listen(port);
+  const redisUrl = process.env.REDIS_URL;
+  const migrationUrl = process.env.DATABASE_MIGRATION_URL;
+  if (process.env.COMPLIANCE_WORKER === "true" && redisUrl && migrationUrl) {
+    const nightly = await import("./modules/compliance/nightly");
+    const queue = nightly.createComplianceQueue(redisUrl);
+    await nightly.registerNightlySweep(queue);
+    nightly.startComplianceWorker(redisUrl, migrationUrl);
+  }
 }
 
 void bootstrap();

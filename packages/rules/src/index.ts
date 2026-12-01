@@ -5,6 +5,7 @@ export {
   DRAFT_PACK_VERSION,
   SCCIF_PACK_ID,
   SCCIF_PACK_VERSION,
+  addDays,
   attendanceRule,
   dailyLogRule,
   draftAreas,
