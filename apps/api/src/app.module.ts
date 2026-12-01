@@ -9,6 +9,7 @@ import { ChildModule } from "./modules/child/child.module";
 import { HealthModule } from "./health/health.module";
 import { IntegrationModule } from "./modules/integration/integration.module";
 import { LearningModule } from "./modules/learning/learning.module";
+import { McpModule } from "./modules/mcp/mcp.module";
 import { TenancyModule } from "./modules/tenancy/tenancy.module";
 import { WorkforceModule } from "./modules/workforce/workforce.module";
 
@@ -24,6 +25,7 @@ import { WorkforceModule } from "./modules/workforce/workforce.module";
     WorkforceModule,
     IntegrationModule,
     LearningModule,
+    McpModule,
   ],
   providers: [{ provide: APP_INTERCEPTOR, useClass: AuditInterceptor }],
 })

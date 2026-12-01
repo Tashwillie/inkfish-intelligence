@@ -78,7 +78,7 @@ The OpenAPI 3.1 file generated from the NestJS code is the binding contract. Thi
 | Spec | MCP specification 2026-07-28 |
 | Transport | Streamable HTTP, stateless |
 | Endpoint | Tenant URL, e.g. `https://mcp.inkfishintelligence.co.uk` ⚠ domain TBC |
-| Auth | OAuth 2.1; Inkfish identity (WorkOS) is the authorisation server; MFA; client registration by Client ID Metadata Documents |
+| Auth | Bearer token from the local API client credentials (DECISION-19). The tenant allow-list is empty until a client key is added (DECISION-18). WorkOS stays off until its region is confirmed |
 | Identity | The assistant acts as the signed-in user; roles, RLS and placing-authority limits apply exactly as in the app |
 | Service layer | Tool handlers call the same core services as the REST API; no separate data store |
 | Writes | MVP is read and draft only. Anything that would change a child's record is created as a draft to sign in the app |

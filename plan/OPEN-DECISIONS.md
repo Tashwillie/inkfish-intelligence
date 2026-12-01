@@ -56,6 +56,7 @@ The defaults below were already the documented proposal. They are now in the cod
 | 12  | T-066  | No independent-visitor sign-in. The manager logs the visit, the report and recommendations. Each recommendation creates a `compliance_action` with source `reg44`. | This is the default in this file. A visitor account would be a new role and a new access path, which is R2 (FR-ACC-4). |
 | 14  | T-070  | The AI service drafts through the stub provider. Bedrock is rejected unless the region is eu-west-2, and it is still not called. | In-region Claude and zero-retention are not confirmed. The default is to build against the stub and switch on Bedrock only after that confirmation. |
 | 19  | T-090  | Public API clients use local client credentials and bearer tokens stored in this database. WorkOS is not called. | WorkOS residency is still an open check. User-delegated OAuth stays off until that is confirmed. |
+| 18  | T-092  | MCP calls are refused unless the client key is on the tenant allow-list. A new tenant has an empty list. | This is the default in this file. An empty list means MCP is off until the tenant opts in. |
 
 ## Not build decisions, but they block go-live
 

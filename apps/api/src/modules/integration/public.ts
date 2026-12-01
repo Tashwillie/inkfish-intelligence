@@ -2,6 +2,7 @@
 
 export const INTEGRATION_MODULE = "integration" as const;
 
+export { authenticateBearer } from "./api-v1";
 export { enqueueOutbox, OUTBOX_EVENTS } from "./outbox";
 export type { OutboxEventType } from "./outbox";
 

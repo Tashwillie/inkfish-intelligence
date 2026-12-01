@@ -101,6 +101,8 @@ const ids = {
   webhookOther: "00000000-0000-4000-8000-000000000ea2",
   outboxNorth: "00000000-0000-4000-8000-000000000ea3",
   outboxOther: "00000000-0000-4000-8000-000000000ea4",
+  mcpAllowNorth: "00000000-0000-4000-8000-000000000eb1",
+  mcpAllowOther: "00000000-0000-4000-8000-000000000eb2",
   childNorth: "00000000-0000-4000-8000-000000000181",
   childOther: "00000000-0000-4000-8000-000000000182",
   placementNorth: "00000000-0000-4000-8000-000000000183",
@@ -184,6 +186,7 @@ const smuggled = {
   api_rate_bucket: "00000000-0000-4000-8000-000000000e9c",
   webhook_subscription: "00000000-0000-4000-8000-000000000ea5",
   outbox_event: "00000000-0000-4000-8000-000000000ea6",
+  mcp_allow: "00000000-0000-4000-8000-000000000eb3",
   framework: "00000000-0000-4000-8000-000000000e11",
   regulation_ref: "00000000-0000-4000-8000-000000000e12",
   quality_standard: "00000000-0000-4000-8000-000000000e13",
@@ -487,6 +490,11 @@ const visible = {
   },
   outbox_event: {
     wide: [ids.outboxNorth],
+    north: [],
+    south: [],
+  },
+  mcp_allow: {
+    wide: [ids.mcpAllowNorth],
     north: [],
     south: [],
   },
@@ -1270,6 +1278,12 @@ describe("isolation attempts", () => {
       [ids.outboxNorth, ids.outboxOther, ids.tenantA, ids.tenantB],
     );
     await owner.query(
+      `INSERT INTO mcp_allow (id, tenant_id, client_key, created_by) VALUES
+        ($1, $3, 'ink_north_fixture', $5),
+        ($2, $4, 'ink_other_fixture', $6)`,
+      [ids.mcpAllowNorth, ids.mcpAllowOther, ids.tenantA, ids.tenantB, ids.userRi, ids.userOther],
+    );
+    await owner.query(
       `INSERT INTO framework (id, tenant_id, code, version, title, status, effective_from) VALUES
         ($1, $3, 'TEST-FW', 1, 'North framework', 'active', '2026-04-01'),
         ($2, $4, 'TEST-FW', 1, 'Other framework', 'active', '2026-04-01')`,
@@ -1870,6 +1884,14 @@ describe("isolation attempts", () => {
           'smuggled-secret',
           ${ids.userOther}::uuid
         )`,
+      mcp_allow: Prisma.sql`INSERT INTO mcp_allow
+        (id, tenant_id, client_key, created_by)
+        VALUES (
+          ${smuggled.mcp_allow}::uuid,
+          ${ids.tenantB}::uuid,
+          'ink_smuggled_mcp',
+          ${ids.userOther}::uuid
+        )`,
       outbox_event: Prisma.sql`INSERT INTO outbox_event
         (id, tenant_id, event_type, payload)
         VALUES (
@@ -1995,6 +2017,10 @@ async function deleteFixtures(owner: Client) {
   await owner.query("DELETE FROM record_embedding WHERE tenant_id = ANY($1::uuid[]) OR id = $2", [
     tenants,
     smuggled.record_embedding,
+  ]);
+  await owner.query("DELETE FROM mcp_allow WHERE tenant_id = ANY($1::uuid[]) OR id = $2", [
+    tenants,
+    smuggled.mcp_allow,
   ]);
   await owner.query("DELETE FROM outbox_event WHERE tenant_id = ANY($1::uuid[]) OR id = $2", [
     tenants,
