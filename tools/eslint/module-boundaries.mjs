@@ -68,6 +68,10 @@ export function boundaryViolation(filename, importSource) {
   if (target.tail === "public" || target.tail === "public.ts") {
     return null;
   }
+  // The composition root wires Nest modules. Feature code still uses public.ts.
+  if (current === null && target.tail.endsWith(".module")) {
+    return null;
+  }
   return MODULE_BOUNDARY_MESSAGE;
 }
 

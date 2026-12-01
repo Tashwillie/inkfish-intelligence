@@ -29,6 +29,9 @@ describe("module boundaries", () => {
     expect(boundaryViolation(filename, "../tenancy/public")).toBeNull();
     expect(boundaryViolation(filename, "@modules/audit/audit.repository")).toBeTruthy();
     expect(boundaryViolation(filename, "@modules/audit/public")).toBeNull();
+    const appModule = path.join(srcRoot, "app.module.ts");
+    expect(boundaryViolation(appModule, "./modules/tenancy/tenancy.module")).toBeNull();
+    expect(boundaryViolation(appModule, "./modules/tenancy/directory")).toBeTruthy();
   });
 
   it("allows imports inside the same module", () => {

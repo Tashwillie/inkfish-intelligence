@@ -1,0 +1,1120 @@
+// DECISION-1. Prisma is the ORM. Checks and row-level security live in the SQL
+// migration, because Prisma does not model policies. Do not drop those
+// statements when generating a later migration.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Tenant {
+  id        String   @id @db.Uuid
+  tenantId  String   @map("tenant_id") @db.Uuid
+  name      String
+  plan      String
+  region    String   @default("eu-west-2")
+  settings  Json     @default("{}")
+  kmsKeyArn String?  @map("kms_key_arn")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?  @map("created_by") @db.Uuid
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  homes                 Home[]
+  users                 User[]
+  authorities           Authority[]
+  roleAssignments       RoleAssignment[]
+  dataSharingAgreements DataSharingAgreement[]
+  auditEvents           AuditEvent[]
+  dataKey               TenantDataKey?
+  children              Child[]
+  placements            Placement[]
+  plans                 Plan[]
+  relationships         Relationship[]
+  careRecords           CareRecord[]
+  recordVersions        RecordVersion[]
+  recordStandards       RecordStandard[]
+  notifications         Notification[]
+  frameworks            Framework[]
+  regulationRefs        RegulationRef[]
+  qualityStandards      QualityStandard[]
+  evaluationAreas       EvaluationArea[]
+  criteria              Criterion[]
+  criterionStandards    CriterionStandard[]
+  evidenceRules         EvidenceRule[]
+  staffTasks            StaffTask[]
+  staffMembers          StaffMember[]
+  qualifications        Qualification[]
+  supervisions          Supervision[]
+  staffShifts           StaffShift[]
+  leaveRequests         LeaveRequest[]
+  dataImports           DataImport[]
+  courses               Course[]
+  coursePackages        CoursePackage[]
+  courseAssignments     CourseAssignment[]
+  courseAttempts        CourseAttempt[]
+  certificates            Certificate[]
+  qualificationTimescales QualificationTimescale[]
+  rulePackVersions        RulePackVersion[]
+  ruleRuns                RuleRun[]
+  ruleResults             RuleResult[]
+  complianceActions       ComplianceAction[]
+  complianceThresholds    ComplianceThreshold[]
+  reg44Visits             Reg44Visit[]
+  reg44Recommendations    Reg44Recommendation[]
+  recordEmbeddings        RecordEmbedding[]
+  aiOutputs               AiOutput[]
+  evidencePacks           EvidencePack[]
+  commissionerRequests    CommissionerRequest[]
+
+  @@map("tenant")
+}
+
+model User {
+  id          String   @id @db.Uuid
+  tenantId    String   @map("tenant_id") @db.Uuid
+  email       String
+  name        String
+  status      String   @default("invited")
+  idpSubject  String?  @map("idp_subject")
+  mfaEnrolled Boolean  @default(false) @map("mfa_enrolled")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy   String?  @map("created_by") @db.Uuid
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant             Tenant             @relation(fields: [tenantId], references: [id])
+  managedHomes       Home[]             @relation("HomeManager")
+  roleAssignments    RoleAssignment[]
+  staffMembers       StaffMember[]
+  courseAssignments  CourseAssignment[] @relation("CourseAssignmentUser")
+  courseAttempts     CourseAttempt[]
+  complianceActions    ComplianceAction[]
+  reg44Recommendations Reg44Recommendation[]
+  approvedAiOutputs    AiOutput[]             @relation("AiOutputApprover")
+  approvedEvidencePacks EvidencePack[]        @relation("EvidencePackApprover")
+  commissionerRequests  CommissionerRequest[] @relation("CommissionerRequestAuthor")
+
+  @@unique([tenantId, email])
+  @@index([tenantId])
+  @@map("app_user")
+}
+
+model Home {
+  id                      String   @id @db.Uuid
+  tenantId                String   @map("tenant_id") @db.Uuid
+  name                    String
+  ofstedUrn               String?  @map("ofsted_urn")
+  capacity                Int
+  registeredManagerUserId String?  @map("rm_user_id") @db.Uuid
+  statementOfPurposeDoc   String?  @map("statement_of_purpose_doc")
+  createdAt               DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy               String?  @map("created_by") @db.Uuid
+  updatedAt               DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant            Tenant @relation(fields: [tenantId], references: [id])
+  registeredManager User?  @relation("HomeManager", fields: [registeredManagerUserId], references: [id])
+  children          Child[]
+  careRecords       CareRecord[]
+  staffTasks        StaffTask[]
+  staffShifts       StaffShift[]
+  courseAssignments CourseAssignment[] @relation("CourseAssignmentHome")
+  ruleResults       RuleResult[]
+  complianceActions ComplianceAction[]
+  reg44Visits       Reg44Visit[]
+  reg44Recommendations Reg44Recommendation[]
+  recordEmbeddings     RecordEmbedding[]
+  aiOutputs            AiOutput[]
+
+  @@index([tenantId])
+  @@map("home")
+}
+
+model Authority {
+  id        String   @id @db.Uuid
+  tenantId  String   @map("tenant_id") @db.Uuid
+  name      String
+  laCode    String   @map("la_code")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?  @map("created_by") @db.Uuid
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant     Tenant                  @relation(fields: [tenantId], references: [id])
+  agreements DataSharingAgreement[]
+  placements Placement[]
+  sharedEvidencePacks EvidencePack[]
+  commissionerRequests CommissionerRequest[]
+
+  @@unique([tenantId, laCode])
+  @@unique([tenantId, id])
+  @@index([tenantId])
+  @@map("authority")
+}
+
+model RoleAssignment {
+  id        String    @id @db.Uuid
+  tenantId  String    @map("tenant_id") @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  role      String
+  scopeType String    @map("scope_type")
+  scopeId   String    @map("scope_id") @db.Uuid
+  validFrom DateTime  @map("valid_from") @db.Timestamptz(6)
+  validTo   DateTime? @map("valid_to") @db.Timestamptz(6)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id])
+  user   User   @relation(fields: [userId], references: [id])
+
+  @@index([tenantId, userId])
+  @@index([tenantId, scopeType, scopeId])
+  @@map("role_assignment")
+}
+
+model DataSharingAgreement {
+  id          String    @id @db.Uuid
+  tenantId    String    @map("tenant_id") @db.Uuid
+  authorityId String    @map("authority_id") @db.Uuid
+  signedAt    DateTime? @map("signed_at") @db.Timestamptz(6)
+  expiresAt   DateTime? @map("expires_at") @db.Timestamptz(6)
+  document    String?
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy   String?   @map("created_by") @db.Uuid
+  updatedAt   DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant    Tenant    @relation(fields: [tenantId], references: [id])
+  authority Authority @relation(fields: [tenantId, authorityId], references: [tenantId, id])
+
+  @@index([tenantId, authorityId])
+  @@map("data_sharing_agreement")
+}
+
+// DECISION-7. Wrapped per-tenant keys for envelope encryption. The master wrapping
+// key never sits in the database.
+model TenantDataKey {
+  tenantId         String   @id @map("tenant_id") @db.Uuid
+  keyVersion       Int      @default(1) @map("key_version")
+  wrappedDataKey   Bytes    @map("wrapped_data_key")
+  wrappedBlindKey  Bytes    @map("wrapped_blind_key")
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy        String?  @map("created_by") @db.Uuid
+  updatedAt        DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id])
+
+  @@map("tenant_data_key")
+}
+
+model Child {
+  id                 String    @id @db.Uuid
+  tenantId           String    @map("tenant_id") @db.Uuid
+  homeId             String    @map("home_id") @db.Uuid
+  pseudonymousId     String    @map("pseudonymous_id")
+  legalNameEnc       Bytes     @map("legal_name_enc")
+  legalNameBlind     Bytes     @map("legal_name_blind")
+  preferredNameEnc   Bytes     @map("preferred_name_enc")
+  preferredNameBlind Bytes     @map("preferred_name_blind")
+  dobEnc             Bytes     @map("dob_enc")
+  dobBlind           Bytes     @map("dob_blind")
+  legalStatus        String    @map("legal_status")
+  admittedAt         DateTime  @map("admitted_at") @db.Timestamptz(6)
+  leftAt             DateTime? @map("left_at") @db.Timestamptz(6)
+  legalHold          Boolean   @default(false) @map("legal_hold")
+  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy          String?   @map("created_by") @db.Uuid
+  updatedAt          DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant        Tenant         @relation(fields: [tenantId], references: [id])
+  home          Home           @relation(fields: [homeId], references: [id])
+  placements    Placement[]
+  plans         Plan[]
+  relationships Relationship[]
+  careRecords   CareRecord[]
+  staffTasks       StaffTask[]
+  recordEmbeddings RecordEmbedding[]
+  evidencePacks    EvidencePack[]
+
+  @@unique([tenantId, pseudonymousId])
+  @@index([tenantId, homeId])
+  @@index([tenantId, legalNameBlind])
+  @@index([tenantId, preferredNameBlind])
+  @@index([tenantId, dobBlind])
+  @@map("child")
+}
+
+model Placement {
+  id                       String    @id @db.Uuid
+  tenantId                 String    @map("tenant_id") @db.Uuid
+  childId                  String    @map("child_id") @db.Uuid
+  authorityId              String    @map("authority_id") @db.Uuid
+  startedAt                DateTime  @map("started_at") @db.Timestamptz(6)
+  endedAt                  DateTime? @map("ended_at") @db.Timestamptz(6)
+  feeBand                  String?   @map("fee_band")
+  socialWorkerContactEnc   Bytes?    @map("social_worker_contact_enc")
+  createdAt                DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy                String?   @map("created_by") @db.Uuid
+  updatedAt                DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant    Tenant    @relation(fields: [tenantId], references: [id])
+  child     Child     @relation(fields: [childId], references: [id])
+  authority Authority @relation(fields: [tenantId, authorityId], references: [tenantId, id])
+
+  @@index([tenantId, childId])
+  @@index([tenantId, authorityId])
+  @@map("placement")
+}
+
+model Plan {
+  id         String    @id @db.Uuid
+  tenantId   String    @map("tenant_id") @db.Uuid
+  childId    String    @map("child_id") @db.Uuid
+  type       String
+  version    Int
+  reviewDue  DateTime? @map("review_due") @db.Date
+  document   String?
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy  String?   @map("created_by") @db.Uuid
+  updatedAt  DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id])
+  child  Child  @relation(fields: [childId], references: [id])
+
+  @@unique([tenantId, childId, type, version])
+  @@index([tenantId, childId])
+  @@map("plan")
+}
+
+model Relationship {
+  id              String   @id @db.Uuid
+  tenantId        String   @map("tenant_id") @db.Uuid
+  childId         String   @map("child_id") @db.Uuid
+  personNameEnc   Bytes    @map("person_name_enc")
+  personNameBlind Bytes    @map("person_name_blind")
+  relationship    String
+  contactPlan     String?  @map("contact_plan")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy       String?  @map("created_by") @db.Uuid
+  updatedAt       DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id])
+  child  Child  @relation(fields: [childId], references: [id])
+
+  @@index([tenantId, childId])
+  @@index([tenantId, personNameBlind])
+  @@map("relationship")
+}
+
+// FR-REC-8. Signed rows are immutable. Amendments insert RecordVersion rows.
+model CareRecord {
+  id             String    @id @db.Uuid
+  tenantId       String    @map("tenant_id") @db.Uuid
+  childId        String    @map("child_id") @db.Uuid
+  homeId         String    @map("home_id") @db.Uuid
+  authorId       String    @map("author_id") @db.Uuid
+  type           String
+  status         String    @default("draft")
+  occurredAt     DateTime  @map("occurred_at") @db.Timestamptz(6)
+  signedAt       DateTime? @map("signed_at") @db.Timestamptz(6)
+  signedBy       String?   @map("signed_by") @db.Uuid
+  currentVersion Int       @default(0) @map("current_version")
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy      String?   @map("created_by") @db.Uuid
+  updatedAt      DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant     Tenant            @relation(fields: [tenantId], references: [id])
+  child      Child             @relation(fields: [childId], references: [id])
+  home       Home              @relation(fields: [homeId], references: [id])
+  versions      RecordVersion[]
+  standards     RecordStandard[]
+  notifications    Notification[]
+  embeddings       RecordEmbedding[]
+
+  @@index([tenantId, childId])
+  @@index([tenantId, homeId])
+  @@index([tenantId, type])
+  @@map("care_record")
+}
+
+// T-071. FR-AI-4. DECISION-14. Stub vector width is 8 until an in-region model is confirmed.
+model RecordEmbedding {
+  id         String   @id @db.Uuid
+  tenantId   String   @map("tenant_id") @db.Uuid
+  recordId   String   @map("record_id") @db.Uuid
+  homeId     String   @map("home_id") @db.Uuid
+  childId    String   @map("child_id") @db.Uuid
+  modelId    String   @map("model_id")
+  embedding  Unsupported("vector(8)")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy  String?  @map("created_by") @db.Uuid
+
+  tenant Tenant     @relation(fields: [tenantId], references: [id])
+  record CareRecord @relation(fields: [recordId], references: [id])
+  home   Home       @relation(fields: [homeId], references: [id])
+  child  Child      @relation(fields: [childId], references: [id])
+
+  @@unique([recordId, modelId])
+  @@index([tenantId, homeId])
+  @@index([tenantId, childId])
+  @@map("record_embedding")
+}
+
+// T-073. FR-AI-3 / FR-AI-5. Drafts only. A named person decides.
+model AiOutput {
+  id              String    @id @db.Uuid
+  tenantId        String    @map("tenant_id") @db.Uuid
+  homeId          String    @map("home_id") @db.Uuid
+  outputType      String    @map("output_type")
+  promptVersion   String    @map("prompt_version")
+  modelId         String    @map("model_id")
+  inputRefs       String[]  @default([]) @map("input_refs") @db.Uuid
+  outputText      String    @map("output_text")
+  citedRecordIds  String[]  @default([]) @map("cited_record_ids") @db.Uuid
+  status          String    @default("draft")
+  approverId      String?   @map("approver_id") @db.Uuid
+  decidedAt       DateTime? @map("decided_at") @db.Timestamptz(6)
+  editDiff        String?   @map("edit_diff")
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy       String?   @map("created_by") @db.Uuid
+  updatedAt       DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant   Tenant @relation(fields: [tenantId], references: [id])
+  home     Home   @relation(fields: [homeId], references: [id])
+  approver User?  @relation("AiOutputApprover", fields: [approverId], references: [id])
+
+  @@index([tenantId, status, createdAt(sort: Desc)])
+  @@index([tenantId, homeId])
+  @@map("ai_output")
+}
+
+// T-080. FR-COM-1 / FR-COM-2. Commissioners see approved, shared packs only.
+model EvidencePack {
+  id                    String    @id @db.Uuid
+  tenantId              String    @map("tenant_id") @db.Uuid
+  childId               String    @map("child_id") @db.Uuid
+  periodStart           DateTime  @map("period_start") @db.Date
+  periodEnd             DateTime  @map("period_end") @db.Date
+  contents              Json      @default("[]")
+  status                String    @default("draft")
+  approvedBy            String?   @map("approved_by") @db.Uuid
+  approvedAt            DateTime? @map("approved_at") @db.Timestamptz(6)
+  sharedWithAuthorityId String?   @map("shared_with_authority_id") @db.Uuid
+  createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy             String?   @map("created_by") @db.Uuid
+  updatedAt             DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant               Tenant                 @relation(fields: [tenantId], references: [id])
+  child                Child                  @relation(fields: [childId], references: [id])
+  approver             User?                  @relation("EvidencePackApprover", fields: [approvedBy], references: [id])
+  sharedWithAuthority  Authority?             @relation(fields: [tenantId, sharedWithAuthorityId], references: [tenantId, id])
+  requests             CommissionerRequest[]
+
+  @@index([tenantId, childId])
+  @@index([tenantId, sharedWithAuthorityId])
+  @@map("evidence_pack")
+}
+
+model CommissionerRequest {
+  id             String   @id @db.Uuid
+  tenantId       String   @map("tenant_id") @db.Uuid
+  evidencePackId String   @map("evidence_pack_id") @db.Uuid
+  authorityId    String   @map("authority_id") @db.Uuid
+  authorId       String   @map("author_id") @db.Uuid
+  message        String
+  status         String   @default("open")
+  kind           String   @default("request")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy      String?  @map("created_by") @db.Uuid
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant    Tenant       @relation(fields: [tenantId], references: [id])
+  pack      EvidencePack @relation(fields: [evidencePackId], references: [id])
+  authority Authority    @relation(fields: [tenantId, authorityId], references: [tenantId, id])
+  author    User         @relation("CommissionerRequestAuthor", fields: [authorId], references: [id])
+
+  @@index([tenantId, evidencePackId])
+  @@map("commissioner_request")
+}
+
+// T-027. FR-REC-9 / Reg 40 trail. Append-only except acknowledgement.
+model Notification {
+  id             String    @id @db.Uuid
+  tenantId       String    @map("tenant_id") @db.Uuid
+  recordId       String    @map("record_id") @db.Uuid
+  recipient      String
+  method         String
+  sentAt         DateTime  @map("sent_at") @db.Timestamptz(6)
+  acknowledgedAt DateTime? @map("acknowledged_at") @db.Timestamptz(6)
+  notes          String?
+  notifiedUserId String?   @map("notified_user_id") @db.Uuid
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy      String?   @map("created_by") @db.Uuid
+
+  tenant Tenant     @relation(fields: [tenantId], references: [id])
+  record CareRecord @relation(fields: [recordId], references: [id])
+
+  @@index([tenantId, recordId])
+  @@map("notification")
+}
+
+model RecordVersion {
+  id        String   @id @db.Uuid
+  tenantId  String   @map("tenant_id") @db.Uuid
+  recordId  String   @map("record_id") @db.Uuid
+  version   Int
+  body      Json
+  reason    String?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?  @map("created_by") @db.Uuid
+
+  tenant Tenant     @relation(fields: [tenantId], references: [id])
+  record CareRecord @relation(fields: [recordId], references: [id])
+
+  @@unique([tenantId, recordId, version])
+  @@index([tenantId, recordId])
+  @@map("record_version")
+}
+
+model RecordStandard {
+  id           String   @id @db.Uuid
+  tenantId     String   @map("tenant_id") @db.Uuid
+  recordId     String   @map("record_id") @db.Uuid
+  standardCode String   @map("standard_code")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy    String?  @map("created_by") @db.Uuid
+
+  tenant Tenant     @relation(fields: [tenantId], references: [id])
+  record CareRecord @relation(fields: [recordId], references: [id])
+
+  @@unique([tenantId, recordId, standardCode])
+  @@index([tenantId, recordId])
+  @@map("record_standard")
+}
+
+// FR-CMP-6. Versioned Ofsted framework pack. Seeded per tenant.
+model Framework {
+  id            String   @id @db.Uuid
+  tenantId      String   @map("tenant_id") @db.Uuid
+  code          String
+  version       Int
+  title         String
+  status        String
+  effectiveFrom DateTime @map("effective_from") @db.Date
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy     String?  @map("created_by") @db.Uuid
+  updatedAt     DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant           Tenant            @relation(fields: [tenantId], references: [id])
+  qualityStandards QualityStandard[]
+  evaluationAreas  EvaluationArea[]
+  evidenceRules    EvidenceRule[]
+
+  @@unique([tenantId, code, version])
+  @@index([tenantId, status])
+  @@map("framework")
+}
+
+model RegulationRef {
+  id        String   @id @db.Uuid
+  tenantId  String   @map("tenant_id") @db.Uuid
+  code      String
+  title     String
+  summary   String?
+  url       String?
+  verified  Boolean  @default(false)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?  @map("created_by") @db.Uuid
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant           Tenant            @relation(fields: [tenantId], references: [id])
+  qualityStandards QualityStandard[]
+  evidenceRules    EvidenceRule[]
+
+  @@unique([tenantId, code])
+  @@index([tenantId])
+  @@map("regulation_ref")
+}
+
+model QualityStandard {
+  id              String   @id @db.Uuid
+  tenantId        String   @map("tenant_id") @db.Uuid
+  frameworkId     String   @map("framework_id") @db.Uuid
+  code            String
+  title           String
+  regulationRefId String   @map("regulation_ref_id") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy       String?  @map("created_by") @db.Uuid
+  updatedAt       DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant             Tenant              @relation(fields: [tenantId], references: [id])
+  framework          Framework           @relation(fields: [frameworkId], references: [id])
+  regulationRef      RegulationRef       @relation(fields: [regulationRefId], references: [id])
+  criterionStandards CriterionStandard[]
+
+  @@unique([tenantId, frameworkId, code])
+  @@index([tenantId, frameworkId])
+  @@map("quality_standard")
+}
+
+model EvaluationArea {
+  id          String   @id @db.Uuid
+  tenantId    String   @map("tenant_id") @db.Uuid
+  frameworkId String   @map("framework_id") @db.Uuid
+  code        String
+  title       String
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy   String?  @map("created_by") @db.Uuid
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant    Tenant      @relation(fields: [tenantId], references: [id])
+  framework Framework   @relation(fields: [frameworkId], references: [id])
+  criteria  Criterion[]
+
+  @@unique([tenantId, frameworkId, code])
+  @@index([tenantId, frameworkId])
+  @@map("evaluation_area")
+}
+
+model Criterion {
+  id         String   @id @db.Uuid
+  tenantId   String   @map("tenant_id") @db.Uuid
+  areaId     String   @map("area_id") @db.Uuid
+  statement  String
+  gradeLevel String   @map("grade_level")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy  String?  @map("created_by") @db.Uuid
+  updatedAt  DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant             Tenant              @relation(fields: [tenantId], references: [id])
+  area               EvaluationArea      @relation(fields: [areaId], references: [id])
+  criterionStandards CriterionStandard[]
+  evidenceRules      EvidenceRule[]
+
+  @@index([tenantId, areaId])
+  @@map("criterion")
+}
+
+model CriterionStandard {
+  id                String   @id @db.Uuid
+  tenantId          String   @map("tenant_id") @db.Uuid
+  criterionId       String   @map("criterion_id") @db.Uuid
+  qualityStandardId String   @map("quality_standard_id") @db.Uuid
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy         String?  @map("created_by") @db.Uuid
+
+  tenant          Tenant          @relation(fields: [tenantId], references: [id])
+  criterion       Criterion       @relation(fields: [criterionId], references: [id])
+  qualityStandard QualityStandard @relation(fields: [qualityStandardId], references: [id])
+
+  @@unique([tenantId, criterionId, qualityStandardId])
+  @@index([tenantId, qualityStandardId])
+  @@map("criterion_standard")
+}
+
+model EvidenceRule {
+  id              String   @id @db.Uuid
+  tenantId        String   @map("tenant_id") @db.Uuid
+  frameworkId     String   @map("framework_id") @db.Uuid
+  criterionId     String   @map("criterion_id") @db.Uuid
+  ruleCode        String   @map("rule_code")
+  description     String
+  regulationRefId String?  @map("regulation_ref_id") @db.Uuid
+  recordTypes     String[] @map("record_types")
+  conditions      Json     @default("{}")
+  thresholds      Json     @default("{}")
+  scope           String
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy       String?  @map("created_by") @db.Uuid
+  updatedAt       DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant        Tenant         @relation(fields: [tenantId], references: [id])
+  framework     Framework      @relation(fields: [frameworkId], references: [id])
+  criterion     Criterion      @relation(fields: [criterionId], references: [id])
+  regulationRef RegulationRef? @relation(fields: [regulationRefId], references: [id])
+
+  @@unique([tenantId, frameworkId, ruleCode])
+  @@index([tenantId, frameworkId])
+  @@map("evidence_rule")
+}
+
+// T-060. FR-CMP-6. Compliance history. Rule results are append-only.
+model RulePackVersion {
+  id         String    @id @db.Uuid
+  tenantId   String    @map("tenant_id") @db.Uuid
+  packId     String    @map("pack_id")
+  version    String
+  gitSha     String?   @map("git_sha")
+  approvedBy String?   @map("approved_by") @db.Uuid
+  approvedAt DateTime? @map("approved_at") @db.Timestamptz(6)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy  String?   @map("created_by") @db.Uuid
+  updatedAt  DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant Tenant    @relation(fields: [tenantId], references: [id])
+  runs   RuleRun[]
+
+  @@unique([tenantId, packId, version])
+  @@index([tenantId, packId])
+  @@map("rule_pack_version")
+}
+
+model RuleRun {
+  id            String    @id @db.Uuid
+  tenantId      String    @map("tenant_id") @db.Uuid
+  packVersionId String    @map("pack_version_id") @db.Uuid
+  trigger       String
+  startedAt     DateTime  @default(now()) @map("started_at") @db.Timestamptz(6)
+  finishedAt    DateTime? @map("finished_at") @db.Timestamptz(6)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy     String?   @map("created_by") @db.Uuid
+  updatedAt     DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant      Tenant          @relation(fields: [tenantId], references: [id])
+  packVersion RulePackVersion @relation(fields: [packVersionId], references: [id])
+  results     RuleResult[]
+
+  @@index([tenantId, startedAt(sort: Desc)])
+  @@map("rule_run")
+}
+
+model RuleResult {
+  id                   String   @id @db.Uuid
+  tenantId             String   @map("tenant_id") @db.Uuid
+  runId                String   @map("run_id") @db.Uuid
+  ruleCode             String   @map("rule_code")
+  regulationReference  String   @map("regulation_reference")
+  scopeType            String   @map("scope_type")
+  scopeId              String   @map("scope_id") @db.Uuid
+  homeId               String   @map("home_id") @db.Uuid
+  status               String
+  explanation          String
+  evidenceRecordIds    String[] @default([]) @map("evidence_record_ids") @db.Uuid
+  createdAt            DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy            String?  @map("created_by") @db.Uuid
+
+  tenant Tenant  @relation(fields: [tenantId], references: [id])
+  run    RuleRun @relation(fields: [runId], references: [id])
+  home   Home    @relation(fields: [homeId], references: [id])
+
+  @@index([tenantId, runId])
+  @@index([tenantId, homeId, status])
+  @@index([tenantId, scopeType, scopeId])
+  @@map("rule_result")
+}
+
+model ComplianceAction {
+  id              String    @id @db.Uuid
+  tenantId        String    @map("tenant_id") @db.Uuid
+  homeId          String    @map("home_id") @db.Uuid
+  source          String
+  sourceId        String?   @map("source_id") @db.Uuid
+  ownerId         String    @map("owner_id") @db.Uuid
+  dueAt           DateTime  @map("due_at") @db.Timestamptz(6)
+  status          String    @default("open")
+  closedAt        DateTime? @map("closed_at") @db.Timestamptz(6)
+  closedEvidence  String?   @map("closed_evidence")
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy       String?   @map("created_by") @db.Uuid
+  updatedAt       DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant          Tenant                @relation(fields: [tenantId], references: [id])
+  home            Home                  @relation(fields: [homeId], references: [id])
+  owner           User                  @relation(fields: [ownerId], references: [id])
+  recommendations Reg44Recommendation[]
+
+  @@index([tenantId, homeId, status, dueAt])
+  @@index([tenantId, ownerId, status])
+  @@map("compliance_action")
+}
+
+// T-063. FR-CMP-5. RM-editable notification thresholds.
+model ComplianceThreshold {
+  id        String   @id @db.Uuid
+  tenantId  String   @map("tenant_id") @db.Uuid
+  code      String
+  label     String
+  valueInt  Int      @map("value_int")
+  unit      String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?  @map("created_by") @db.Uuid
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id])
+
+  @@unique([tenantId, code])
+  @@index([tenantId])
+  @@map("compliance_threshold")
+}
+
+// T-066. FR-CMP-4. DECISION-12. Manager-logged independent visits. No visitor account.
+model Reg44Visit {
+  id                  String    @id @db.Uuid
+  tenantId            String    @map("tenant_id") @db.Uuid
+  homeId              String    @map("home_id") @db.Uuid
+  visitedOn           DateTime  @map("visited_on") @db.Date
+  visitorName         String    @map("visitor_name")
+  visitType           String    @map("visit_type")
+  childrenSpokenTo    Int       @default(0) @map("children_spoken_to")
+  childrenLivingThere Int       @default(0) @map("children_living_there")
+  reportReceivedOn    DateTime? @map("report_received_on") @db.Date
+  sentToOfstedOn      DateTime? @map("sent_to_ofsted_on") @db.Date
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy           String?   @map("created_by") @db.Uuid
+  updatedAt           DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant          Tenant                @relation(fields: [tenantId], references: [id])
+  home            Home                  @relation(fields: [homeId], references: [id])
+  recommendations Reg44Recommendation[]
+
+  @@index([tenantId, homeId, visitedOn(sort: Desc)])
+  @@map("reg44_visit")
+}
+
+model Reg44Recommendation {
+  id           String   @id @db.Uuid
+  tenantId     String   @map("tenant_id") @db.Uuid
+  visitId      String   @map("visit_id") @db.Uuid
+  homeId       String   @map("home_id") @db.Uuid
+  body         String
+  standardCode String   @map("standard_code")
+  ownerId      String   @map("owner_id") @db.Uuid
+  dueOn        DateTime @map("due_on") @db.Date
+  response     String?
+  status       String   @default("open")
+  actionId     String?  @map("action_id") @db.Uuid
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy    String?  @map("created_by") @db.Uuid
+  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant Tenant            @relation(fields: [tenantId], references: [id])
+  visit  Reg44Visit        @relation(fields: [visitId], references: [id])
+  home   Home              @relation(fields: [homeId], references: [id])
+  owner  User              @relation(fields: [ownerId], references: [id])
+  action ComplianceAction? @relation(fields: [actionId], references: [id])
+
+  @@index([tenantId, visitId])
+  @@index([tenantId, status, dueOn])
+  @@map("reg44_recommendation")
+}
+
+// T-032 / T-040. DECISION-22. Task table for workforce (FR-WF-1).
+model StaffTask {
+  id           String    @id @db.Uuid
+  tenantId     String    @map("tenant_id") @db.Uuid
+  homeId       String    @map("home_id") @db.Uuid
+  ownerUserId  String    @map("owner_user_id") @db.Uuid
+  childId      String?   @map("child_id") @db.Uuid
+  title        String
+  source       String    @default("manual")
+  priority     String    @default("medium")
+  status       String    @default("open")
+  dueAt        DateTime? @map("due_at") @db.Timestamptz(6)
+  notes        String?
+  completedAt  DateTime? @map("completed_at") @db.Timestamptz(6)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy    String?   @map("created_by") @db.Uuid
+  updatedAt    DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id])
+  home   Home   @relation(fields: [homeId], references: [id])
+  child  Child? @relation(fields: [childId], references: [id])
+
+  @@index([tenantId, ownerUserId, status, dueAt])
+  @@index([tenantId, homeId, status])
+  @@map("staff_task")
+}
+
+// T-040. FR-WF-1. DECISION-11 / DECISION-25.
+model StaffMember {
+  id               String    @id @db.Uuid
+  tenantId         String    @map("tenant_id") @db.Uuid
+  userId           String    @map("user_id") @db.Uuid
+  role             String
+  homeIds          String[]  @map("home_ids") @db.Uuid
+  startDate        DateTime  @map("start_date") @db.Date
+  leaveDate        DateTime? @map("leave_date") @db.Date
+  dbsIssueDate     DateTime? @map("dbs_issue_date") @db.Date
+  dbsUpdateService Boolean   @default(false) @map("dbs_update_service")
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy        String?   @map("created_by") @db.Uuid
+  updatedAt        DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant         Tenant          @relation(fields: [tenantId], references: [id])
+  user           User            @relation(fields: [userId], references: [id])
+  qualifications Qualification[]
+  supervisions   Supervision[]   @relation("SupervisionSubject")
+  supervised     Supervision[]   @relation("SupervisionSupervisor")
+  shifts         StaffShift[]
+  leaveRequests  LeaveRequest[]
+
+  @@unique([tenantId, userId])
+  @@index([tenantId])
+  @@map("staff_member")
+}
+
+model Qualification {
+  id           String    @id @db.Uuid
+  tenantId     String    @map("tenant_id") @db.Uuid
+  staffId      String    @map("staff_id") @db.Uuid
+  type         String
+  status       String    @default("required")
+  dueBy        DateTime? @map("due_by") @db.Date
+  achievedAt   DateTime? @map("achieved_at") @db.Date
+  evidenceFile String?   @map("evidence_file")
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy    String?   @map("created_by") @db.Uuid
+  updatedAt    DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant Tenant      @relation(fields: [tenantId], references: [id])
+  staff  StaffMember @relation(fields: [staffId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, staffId, type])
+  @@index([tenantId, staffId])
+  @@index([tenantId, dueBy])
+  @@map("qualification")
+}
+
+model Supervision {
+  id           String    @id @db.Uuid
+  tenantId     String    @map("tenant_id") @db.Uuid
+  staffId      String    @map("staff_id") @db.Uuid
+  supervisorId String    @map("supervisor_id") @db.Uuid
+  heldAt       DateTime? @map("held_at") @db.Timestamptz(6)
+  nextDue      DateTime  @map("next_due") @db.Date
+  notesEnc     Bytes?    @map("notes_enc")
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy    String?   @map("created_by") @db.Uuid
+  updatedAt    DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant     Tenant      @relation(fields: [tenantId], references: [id])
+  staff      StaffMember @relation("SupervisionSubject", fields: [staffId], references: [id], onDelete: Cascade)
+  supervisor StaffMember @relation("SupervisionSupervisor", fields: [supervisorId], references: [id])
+
+  @@index([tenantId, staffId])
+  @@index([tenantId, nextDue])
+  @@map("supervision")
+}
+
+model StaffShift {
+  id        String   @id @db.Uuid
+  tenantId  String   @map("tenant_id") @db.Uuid
+  homeId    String   @map("home_id") @db.Uuid
+  staffId   String   @map("staff_id") @db.Uuid
+  startsAt  DateTime @map("starts_at") @db.Timestamptz(6)
+  endsAt    DateTime @map("ends_at") @db.Timestamptz(6)
+  source    String   @default("manual")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?  @map("created_by") @db.Uuid
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant Tenant      @relation(fields: [tenantId], references: [id])
+  home   Home        @relation(fields: [homeId], references: [id])
+  staff  StaffMember @relation(fields: [staffId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, homeId, startsAt])
+  @@index([tenantId, staffId, startsAt])
+  @@map("staff_shift")
+}
+
+model LeaveRequest {
+  id         String    @id @db.Uuid
+  tenantId   String    @map("tenant_id") @db.Uuid
+  staffId    String    @map("staff_id") @db.Uuid
+  startsOn   DateTime  @map("starts_on") @db.Date
+  endsOn     DateTime  @map("ends_on") @db.Date
+  status     String    @default("submitted")
+  reason     String?
+  decidedAt  DateTime? @map("decided_at") @db.Timestamptz(6)
+  decidedBy  String?   @map("decided_by") @db.Uuid
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy  String?   @map("created_by") @db.Uuid
+  updatedAt  DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant Tenant      @relation(fields: [tenantId], references: [id])
+  staff  StaffMember @relation(fields: [staffId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, staffId, status])
+  @@index([tenantId, startsOn, endsOn])
+  @@map("leave_request")
+}
+
+model DataImport {
+  id          String    @id @db.Uuid
+  tenantId    String    @map("tenant_id") @db.Uuid
+  type        String
+  status      String    @default("validated")
+  fileName    String?   @map("file_name")
+  report      Json      @default("{}")
+  stagedRows  Json      @default("[]") @map("staged_rows")
+  confirmedAt DateTime? @map("confirmed_at") @db.Timestamptz(6)
+  confirmedBy String?   @map("confirmed_by") @db.Uuid
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy   String?   @map("created_by") @db.Uuid
+  updatedAt   DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id])
+
+  @@index([tenantId, createdAt(sort: Desc)])
+  @@index([tenantId, status])
+  @@map("data_import")
+}
+
+// T-050. FR-LMS-1. Learning catalogue, SCORM packages, assignments, attempts, certificates.
+model Course {
+  id                 String   @id @db.Uuid
+  tenantId           String   @map("tenant_id") @db.Uuid
+  title              String
+  category           String
+  mandatoryForRoles  String[] @default([]) @map("mandatory_for_roles")
+  refresherMonths    Int?     @map("refresher_months")
+  provider           String?
+  status             String   @default("active")
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy          String?  @map("created_by") @db.Uuid
+  updatedAt          DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant      Tenant             @relation(fields: [tenantId], references: [id])
+  packages    CoursePackage[]
+  assignments CourseAssignment[]
+
+  @@index([tenantId, status])
+  @@index([tenantId, category])
+  @@map("course")
+}
+
+model CoursePackage {
+  id           String    @id @db.Uuid
+  tenantId     String    @map("tenant_id") @db.Uuid
+  courseId     String    @map("course_id") @db.Uuid
+  scormVersion String    @map("scorm_version")
+  manifest     Json      @default("{}")
+  s3Prefix     String    @map("s3_prefix")
+  validatedAt  DateTime? @map("validated_at") @db.Timestamptz(6)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy    String?   @map("created_by") @db.Uuid
+  updatedAt    DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant   Tenant          @relation(fields: [tenantId], references: [id])
+  course   Course          @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  attempts CourseAttempt[]
+
+  @@index([tenantId, courseId])
+  @@map("course_package")
+}
+
+model CourseAssignment {
+  id             String    @id @db.Uuid
+  tenantId       String    @map("tenant_id") @db.Uuid
+  courseId       String    @map("course_id") @db.Uuid
+  assigneeType   String    @map("assignee_type")
+  assigneeUserId String?   @map("assignee_user_id") @db.Uuid
+  assigneeRole   String?   @map("assignee_role")
+  assigneeHomeId String?   @map("assignee_home_id") @db.Uuid
+  dueAt          DateTime? @map("due_at") @db.Timestamptz(6)
+  assignedBy     String?   @map("assigned_by") @db.Uuid
+  reason         String?
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy      String?   @map("created_by") @db.Uuid
+  updatedAt      DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant   Tenant          @relation(fields: [tenantId], references: [id])
+  course   Course          @relation(fields: [courseId], references: [id])
+  user     User?           @relation("CourseAssignmentUser", fields: [assigneeUserId], references: [id])
+  home     Home?           @relation("CourseAssignmentHome", fields: [assigneeHomeId], references: [id])
+  attempts CourseAttempt[]
+
+  @@index([tenantId, courseId])
+  @@index([tenantId, dueAt])
+  @@map("course_assignment")
+}
+
+model CourseAttempt {
+  id               String    @id @db.Uuid
+  tenantId         String    @map("tenant_id") @db.Uuid
+  assignmentId     String    @map("assignment_id") @db.Uuid
+  packageId        String    @map("package_id") @db.Uuid
+  userId           String    @map("user_id") @db.Uuid
+  cmiData          Json      @default("{}") @map("cmi_data")
+  completionStatus String    @default("not_attempted") @map("completion_status")
+  successStatus    String    @default("unknown") @map("success_status")
+  score            Decimal?  @db.Decimal(5, 2)
+  totalTime        String?   @map("total_time")
+  bookmark         String?
+  startedAt        DateTime  @default(now()) @map("started_at") @db.Timestamptz(6)
+  completedAt      DateTime? @map("completed_at") @db.Timestamptz(6)
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy        String?   @map("created_by") @db.Uuid
+  updatedAt        DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant      Tenant           @relation(fields: [tenantId], references: [id])
+  assignment  CourseAssignment @relation(fields: [assignmentId], references: [id])
+  package     CoursePackage    @relation(fields: [packageId], references: [id])
+  user        User             @relation(fields: [userId], references: [id])
+  certificate Certificate?
+
+  @@index([tenantId, userId, startedAt(sort: Desc)])
+  @@index([tenantId, assignmentId])
+  @@map("course_attempt")
+}
+
+model Certificate {
+  id        String    @id @db.Uuid
+  tenantId  String    @map("tenant_id") @db.Uuid
+  attemptId String    @unique @map("attempt_id") @db.Uuid
+  issuedAt  DateTime  @default(now()) @map("issued_at") @db.Timestamptz(6)
+  expiresAt DateTime? @map("expires_at") @db.Timestamptz(6)
+  fileKey   String?   @map("file_key")
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant  Tenant        @relation(fields: [tenantId], references: [id])
+  attempt CourseAttempt @relation(fields: [attemptId], references: [id])
+
+  @@index([tenantId, expiresAt])
+  @@map("certificate")
+}
+
+// T-054. FR-LMS-6. DECISION-13. Editable framework data. verified stays false until legal review.
+model QualificationTimescale {
+  id                String   @id @db.Uuid
+  tenantId          String   @map("tenant_id") @db.Uuid
+  qualificationType String   @map("qualification_type")
+  withinMonths      Int      @map("within_months")
+  regulationCode    String   @map("regulation_code")
+  title             String
+  verified          Boolean  @default(false)
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy         String?  @map("created_by") @db.Uuid
+  updatedAt         DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id])
+
+  @@unique([tenantId, qualificationType])
+  @@index([tenantId])
+  @@map("qualification_timescale")
+}
+
+// Append-only. The migration grants the application role insert and select only.
+model AuditEvent {
+  id          String   @id @db.Uuid
+  tenantId    String   @map("tenant_id") @db.Uuid
+  actorId     String   @map("actor_id") @db.Uuid
+  actorType   String   @map("actor_type")
+  clientId    String?  @map("client_id")
+  action      String
+  objectType  String   @map("object_type")
+  objectId    String   @map("object_id") @db.Uuid
+  homeId      String?  @map("home_id") @db.Uuid
+  authorityId String?  @map("authority_id") @db.Uuid
+  ip          String?  @db.Inet
+  at          DateTime @default(now()) @map("at") @db.Timestamptz(6)
+  requestId   String?  @map("request_id")
+
+  tenant Tenant @relation(fields: [tenantId], references: [id])
+
+  @@index([tenantId, at])
+  @@index([tenantId, objectType, objectId])
+  @@map("audit_event")
+}

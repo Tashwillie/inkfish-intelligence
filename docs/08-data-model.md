@@ -79,21 +79,24 @@ erDiagram
 
 | Entity | Key fields |
 |---|---|
-| StaffMember | user_id, home_ids[], role, start_date, leave_date, dbs_number_ref (enc), dbs_issue_date, dbs_update_service |
+| StaffMember | user_id, home_ids[], role, start_date, leave_date, dbs_issue_date, dbs_update_service (DECISION-11: no certificate number; DECISION-25: `home_ids`) |
 | Qualification | staff_id, type (L3, L5, other), status, due_by, achieved_at, evidence_file |
-| Supervision | staff_id, supervisor_id, held_at, next_due, notes (enc) |
-| Shift | home_id, staff_id, start, end, source (CSV/integration) |
-| Task, LeaveRequest | owner, due, status |
+| Supervision | staff_id, supervisor_id, held_at, next_due, notes_enc |
+| Shift (`staff_shift`) | home_id, staff_id, starts_at, ends_at, source (csv/integration/manual) |
+| Task (`staff_task`) | owner_user_id, home_id, due_at, status (DECISION-22) |
+| LeaveRequest | staff_id, starts_on, ends_on, status, reason |
+| DataImport | type (staff/training/children/historic_records), status, report jsonb, staged_rows jsonb; nothing live until confirmed (FR-INT-3) |
 
 ## 7. Learning
 
 | Entity | Key fields |
 |---|---|
-| Course | title, category, mandatory_for_roles[], refresher_months, provider |
-| Package | course_id, scorm_version (1.2/2004), manifest (jsonb), s3_prefix, validated_at |
-| Assignment | course_id, assignee (user/role/home), due_at, assigned_by, reason (e.g. incident) |
-| Attempt | assignment_id, user_id, cmi_data (jsonb), completion_status, success_status, score, total_time, bookmark, started_at, completed_at |
-| Certificate | attempt_id, issued_at, expires_at, file |
+| Course | title, category (safeguarding/…/induction/other), mandatory_for_roles[], refresher_months, provider, status |
+| CoursePackage | course_id, scorm_version (1.2/2004), manifest (jsonb), s3_prefix, validated_at |
+| CourseAssignment | course_id, assignee_type (user/role/home) + one of assignee_user_id / assignee_role / assignee_home_id, due_at, assigned_by, reason |
+| CourseAttempt | assignment_id, package_id, user_id, cmi_data (jsonb), completion_status, success_status, score, total_time, bookmark, started_at, completed_at |
+| Certificate | attempt_id (unique), issued_at, expires_at, file_key. Issued when an attempt is completed and not failed. `expires_at` is `completed_at` plus the course refresher. Amber within 30 days, then red (FR-LMS-5) |
+| QualificationTimescale | qualification_type (L3, L5), within_months, regulation_code, title, verified. DECISION-13: 24 and 36 months, `verified = false` until legal review. Editable months; the API does not set verified |
 
 ## 8. Framework data (versioned)
 
@@ -111,18 +114,18 @@ erDiagram
 
 | Entity | Key fields | Notes |
 |---|---|---|
-| RulePackVersion | version, git_sha, approved_by, approved_at | |
-| RuleRun | tenant_id, pack_version, started_at, finished_at, trigger (nightly/on-save) | |
-| RuleResult | run_id, rule_code, scope_type, scope_id, status (R/A/G), evidence_record_ids[], explanation | Full history, explainable |
-| Action | source (rule_result/record/reg44), owner_id, due_at, status, closed_evidence | Closes the loop |
+| RulePackVersion | pack_id, version, git_sha, approved_by, approved_at | Readable by the tenant. Only the responsible individual or tenant admin can write it |
+| RuleRun | pack_version_id, started_at, finished_at, trigger (nightly/on_save) | Hidden from commissioners |
+| RuleResult | run_id, rule_code, regulation_reference, scope_type (home/child), scope_id, home_id, status (red/amber/green), evidence_record_ids[], explanation | Append-only. `home_id` is stored so row-level security does not join the child table. A home scope must use that home as `scope_id` |
+| Action (`compliance_action`) | home_id, source (rule_result/record/reg44), source_id, owner_id, due_at, status (open/closed), closed_at, closed_evidence | No hard delete. The owner can see their own row |
 
 ## 10. AI, evidence, integration, audit
 
 | Entity | Key fields |
 |---|---|
 | AIOutput | type, prompt_version, model_id, input_refs[], output, cited_record_ids[], status (draft/approved/rejected/published), approver_id, approved_at, edit_diff |
-| EvidencePack | child_id, period, contents (jsonb refs), approved_by, approved_at, shared_with_authority_id |
-| CommissionerRequest | evidence_pack_id, authority_user_id, message, status |
+| EvidencePack | child_id, period_start, period_end, contents (jsonb refs), status (draft/approved), approved_by, approved_at, shared_with_authority_id | A commissioner sees a row only when it is approved, shared with their authority, and `inkfish_can_see_child` is true |
+| CommissionerRequest | evidence_pack_id, authority_id, author_id, message, status (open/answered) | Visible only when the pack is visible |
 | ApiClient | name, client_id, scopes[], tenant_id, created_by |
 | WebhookSubscription | url, events[], secret_ref, active |
 | OutboxEvent | type, payload, status, attempts, next_attempt_at |
