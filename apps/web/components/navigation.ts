@@ -81,7 +81,7 @@ export const navigation: Record<NavMode, { scopeLabel: string; groups: readonly 
           { label: "Actions", icon: list, href: "/actions" },
           { label: "Reg 44 & 45", icon: book, href: "/quality/reg44" },
           { label: "AI drafts", icon: layers, href: "/ai/drafts" },
-          { label: "Ask Inkfish AI", icon: diamond },
+          { label: "Ask Inkfish AI", icon: diamond, href: "/ai" },
         ],
       },
       {

@@ -82,6 +82,7 @@ export type AppPage =
   | "reg44"
   | "reg45"
   | "ai_drafts"
+  | "ask"
   | "reports"
   | "my_learning";
 
@@ -180,7 +181,7 @@ export function canOpenPage(actor: AccessActor, page: AppPage, homeId?: string):
   if (page === "shift") {
     return actor.role === "residential_support_worker" || actor.role === "shift_lead";
   }
-  if (page === "my_learning") {
+  if (page === "ask" || page === "my_learning") {
     return (
       actor.role === "residential_support_worker" ||
       actor.role === "shift_lead" ||
@@ -321,6 +322,12 @@ export function pageCopy(actor: AccessActor, page: AppPage, homeId?: string): Pa
     return {
       title: "Reports",
       summary: "One-click exports. Readiness is counts only and does not name children.",
+    };
+  }
+  if (page === "ask") {
+    return {
+      title: "Ask Inkfish AI",
+      summary: "Answers use signed records you can see. Each sentence cites those records, or it claims nothing.",
     };
   }
   if (page === "ai_drafts") {
@@ -596,6 +603,7 @@ function pagePath(page: AppPage): string {
   if (page === "reg44") return "/quality/reg44";
   if (page === "reg45") return "/quality/reg45";
   if (page === "ai_drafts") return "/ai/drafts";
+  if (page === "ask") return "/ai";
   if (page === "reports") return "/admin/reports";
   if (page === "group") return "/group";
   if (page === "portal") return "/portal";
