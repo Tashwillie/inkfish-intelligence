@@ -1,8 +1,8 @@
-import { Body, Controller, Get, Headers, Post } from "@nestjs/common";
-import { recordAudit } from "../audit/public";
-import { withRequestContext, type RequestContext } from "../tenancy/public";
+import { Body, Controller, Get, Headers, Post, Req, UseGuards } from "@nestjs/common";
+import { recordAudit, type AuditRequest } from "../audit/public";
 import { authenticateBearer } from "../integration/public";
-import { callMcpTool, MCP_TOOLS } from "./mcp";
+import { AccessDeniedError, SessionGuard, withRequestContext, type RequestContext } from "../tenancy/public";
+import { addMcpAllow, callMcpTool, listMcpAllow, MCP_TOOLS } from "./mcp";
 
 @Controller("mcp")
 export class McpController {
@@ -36,6 +36,28 @@ export class McpController {
       });
       return { tool, result };
     });
+  }
+}
+
+@Controller("mcp/allow")
+@UseGuards(SessionGuard)
+export class McpAllowController {
+  @Get()
+  async list(@Req() request: AuditRequest) {
+    const actor = request.auditContext;
+    if (!actor) throw new AccessDeniedError();
+    return withRequestContext(actor, async (db) => ({ clients: await listMcpAllow(db, actor) }));
+  }
+
+  @Post()
+  async add(@Req() request: AuditRequest, @Body() body: unknown) {
+    const actor = request.auditContext;
+    if (!actor) throw new AccessDeniedError();
+    const clientKey = body && typeof body === "object" && typeof (body as { clientKey?: unknown }).clientKey === "string"
+      ? (body as { clientKey: string }).clientKey
+      : "";
+    await withRequestContext(actor, (db) => addMcpAllow(db, actor, clientKey));
+    return { added: true };
   }
 }
 

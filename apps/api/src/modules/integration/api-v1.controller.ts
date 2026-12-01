@@ -21,6 +21,7 @@ import {
   authenticateBearer,
   consumeRate,
   createApiClient,
+  listApiClients,
   listHomesV1,
   matchApiClient,
   saveAccessToken,
@@ -114,6 +115,13 @@ export class ApiV1Controller {
 @Controller("api-clients")
 @UseGuards(SessionGuard)
 export class ApiClientsController {
+  @Get()
+  async list(@Req() request: AuditRequest) {
+    const actor = request.auditContext;
+    if (!actor) throw new ApiClientError("Sign in again to continue.", 401);
+    return withRequestContext(actor, async (db) => ({ clients: await listApiClients(db, actor) }));
+  }
+
   @Post()
   async create(@Req() request: AuditRequest, @Body() body: unknown) {
     const actor = request.auditContext;

@@ -26,6 +26,34 @@ export function nextAttemptAt(attempts: number, now: Date): Date {
   return new Date(now.getTime() + minutes * 60 * 1000);
 }
 
+export async function listWebhookSubscriptions(
+  db: RequestDb,
+  context: RequestContext,
+): Promise<Array<{ id: string; url: string; events: string[]; active: boolean }>> {
+  if (!managers.has(context.role)) throw new AccessDeniedError();
+  const rows = await db.$queryRaw<Array<{ id: string; url: string; events: string[]; active: boolean }>>`
+    SELECT id::text, url, events, active FROM webhook_subscription ORDER BY created_at DESC
+  `;
+  return rows;
+}
+
+export async function createWebhookSubscription(
+  db: RequestDb,
+  context: RequestContext,
+  input: { url: string; events: readonly string[]; secret: string },
+): Promise<{ id: string }> {
+  if (!managers.has(context.role)) throw new AccessDeniedError();
+  if (!input.url.startsWith("https://") || input.url.length > 300) throw new AccessDeniedError();
+  const events = input.events.filter((event): event is OutboxEventType => OUTBOX_EVENTS.includes(event as OutboxEventType));
+  if (events.length === 0 || input.secret.length < 16) throw new AccessDeniedError();
+  const id = randomUUID();
+  await db.$executeRaw`
+    INSERT INTO webhook_subscription (id, tenant_id, url, events, secret, created_by)
+    VALUES (${id}::uuid, ${context.tenantId}::uuid, ${input.url}, ${events}::text[], ${input.secret}, ${context.userId}::uuid)
+  `;
+  return { id };
+}
+
 export async function enqueueOutbox(
   db: RequestDb,
   context: RequestContext,

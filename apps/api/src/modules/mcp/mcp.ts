@@ -1,6 +1,7 @@
 // T-092. FR-INT-6. DECISION-18.
 // The allow-list is empty by default. Tools draft or read. They do not sign, approve, delete or set a RAG status.
 
+import { randomUUID } from "node:crypto";
 import { AccessDeniedError } from "../tenancy/public";
 import type { RequestContext, RequestDb } from "../tenancy/public";
 import { searchSignedRecords } from "../ai-gateway/public";
@@ -19,6 +20,22 @@ export const MCP_TOOLS = [
 export type McpTool = (typeof MCP_TOOLS)[number];
 
 const blocked = ["sign", "approve", "delete", "set_compliance_status"];
+
+export async function listMcpAllow(db: RequestDb, context: RequestContext): Promise<string[]> {
+  if (context.role !== "responsible_individual" && context.role !== "tenant_admin") throw new AccessDeniedError();
+  const rows = await db.$queryRaw<Array<{ client_key: string }>>`SELECT client_key FROM mcp_allow ORDER BY created_at`;
+  return rows.map((row) => row.client_key);
+}
+
+export async function addMcpAllow(db: RequestDb, context: RequestContext, clientKey: string): Promise<void> {
+  if (context.role !== "responsible_individual" && context.role !== "tenant_admin") throw new AccessDeniedError();
+  const key = clientKey.trim();
+  if (key.length < 4 || key.length > 80) throw new AccessDeniedError();
+  await db.$executeRaw`
+    INSERT INTO mcp_allow (id, tenant_id, client_key, created_by)
+    VALUES (${randomUUID()}::uuid, ${context.tenantId}::uuid, ${key}, ${context.userId}::uuid)
+  `;
+}
 
 export function mcpAllowed(allowList: readonly string[], clientKey: string): boolean {
   return allowList.length > 0 && allowList.includes(clientKey);

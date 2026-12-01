@@ -57,6 +57,23 @@ export function pageItems<T>(items: readonly T[], cursor: string | null, limit: 
   return { data, nextCursor: next };
 }
 
+export async function listApiClients(
+  db: RequestDb,
+  context: RequestContext,
+): Promise<Array<{ id: string; name: string; clientKey: string; scopes: string[]; revoked: boolean }>> {
+  if (!managers.has(context.role)) throw new AccessDeniedError();
+  const rows = await db.$queryRaw<Array<{ id: string; name: string; client_key: string; scopes: string[]; revoked_at: Date | null }>>`
+    SELECT id::text, name, client_key, scopes, revoked_at FROM api_client ORDER BY created_at DESC
+  `;
+  return rows.map((row) => ({
+    id: row.id,
+    name: row.name,
+    clientKey: row.client_key,
+    scopes: row.scopes,
+    revoked: row.revoked_at !== null,
+  }));
+}
+
 export async function createApiClient(
   db: RequestDb,
   context: RequestContext,

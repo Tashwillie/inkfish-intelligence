@@ -103,6 +103,7 @@ export const navigation: Record<NavMode, { scopeLabel: string; groups: readonly 
           { label: "Reports", icon: chart, href: "/admin/reports" },
           { label: "Data import", icon: folder, href: "/admin/import" },
           { label: "Users & roles", icon: gear, href: "/admin/users" },
+          { label: "Integrations", icon: gear, href: "/admin/integrations" },
           { label: "Settings", icon: gear, href: "/admin/settings" },
           { label: "Agreements", icon: folder, href: "/portal/agreements" },
           { label: "Requests", icon: tray, href: "/portal/requests" },

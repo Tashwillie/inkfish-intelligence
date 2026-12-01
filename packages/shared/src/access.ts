@@ -87,6 +87,7 @@ export type AppPage =
   | "evidence_packs"
   | "agreements"
   | "portal_requests"
+  | "integrations"
   | "my_learning";
 
 export type PageCopy = { title: string; summary: string };
@@ -234,6 +235,9 @@ export function canOpenPage(actor: AccessActor, page: AppPage, homeId?: string):
       actor.role === "responsible_individual" ||
       actor.role === "tenant_admin"
     );
+  }
+  if (page === "integrations") {
+    return actor.role === "tenant_admin" || actor.role === "responsible_individual";
   }
   if (page === "data_import" || page === "settings") {
     return (
@@ -396,6 +400,12 @@ export function pageCopy(actor: AccessActor, page: AppPage, homeId?: string): Pa
   }
   if (page === "group") {
     return { title: "Group overview", summary: "You oversee every home in this organisation." };
+  }
+  if (page === "integrations") {
+    return {
+      title: "Integrations",
+      summary: "API clients, webhooks and the MCP allow-list. Secrets are shown once and are not listed again.",
+    };
   }
   if (page === "portal_requests") {
     return {
@@ -647,6 +657,7 @@ function pagePath(page: AppPage): string {
   if (page === "portal") return "/portal";
   if (page === "agreements") return "/portal/agreements";
   if (page === "portal_requests") return "/portal/requests";
+  if (page === "integrations") return "/admin/integrations";
   return "/admin/users";
 }
 
