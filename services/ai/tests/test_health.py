@@ -7,4 +7,9 @@ def test_health() -> None:
     client = TestClient(create_app())
     response = client.get("/health")
     assert response.status_code == 200
-    assert response.json() == {"status": "ok", "service": "ai", "provider": "stub"}
+    assert response.json() == {
+        "status": "ok",
+        "service": "ai",
+        "provider": "stub",
+        "prompt_version": "system-v1",
+    }

@@ -5,13 +5,34 @@ import os
 from fastapi import FastAPI
 from pydantic import BaseModel
 
+from app.draft import SourceRecord, stub_draft
 from app.gateway import create_gateway
+from app.prompts import PROMPT_VERSION, load_system_prompt
 
 
 class HealthResponse(BaseModel):
     status: str
     service: str
     provider: str
+    prompt_version: str
+
+
+class DraftRecord(BaseModel):
+    id: str
+    text: str
+
+
+class DraftRequest(BaseModel):
+    records: list[DraftRecord]
+
+
+class DraftResponse(BaseModel):
+    text: str
+    cited_record_ids: list[str]
+    prompt_version: str
+    model_id: str
+    dropped_sentences: int
+    status: str
 
 
 def create_app() -> FastAPI:
@@ -24,7 +45,29 @@ def create_app() -> FastAPI:
 
     @app.get("/health", response_model=HealthResponse)
     def health() -> HealthResponse:
-        return HealthResponse(status="ok", service="ai", provider=gateway.provider_name)
+        return HealthResponse(
+            status="ok",
+            service="ai",
+            provider=gateway.provider_name,
+            prompt_version=PROMPT_VERSION,
+        )
+
+    @app.post("/drafts", response_model=DraftResponse)
+    def drafts(body: DraftRequest) -> DraftResponse:
+        # The gateway is constructed so a non-UK provider fails at startup.
+        _ = load_system_prompt(PROMPT_VERSION)
+        draft = stub_draft(
+            [SourceRecord(id=record.id, text=record.text) for record in body.records],
+            PROMPT_VERSION,
+        )
+        return DraftResponse(
+            text=draft.text,
+            cited_record_ids=list(draft.cited_record_ids),
+            prompt_version=draft.prompt_version,
+            model_id=draft.model_id,
+            dropped_sentences=draft.dropped_sentences,
+            status="draft",
+        )
 
     return app
 

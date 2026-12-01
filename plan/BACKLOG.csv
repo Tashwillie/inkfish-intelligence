@@ -48,7 +48,7 @@ T-064,M6,Phase 2 Core build,Ofsted readiness and standard detail screens,Q1 Ofst
 T-065,M6,Phase 2 Core build,Actions board and list,Q3 Actions,design/screens/Actions.html,FR-CMP-3,04 F4,Done
 T-066,M6,Phase 2 Core build,"Reg 44 visits: log visits and reports, turn recommendations into actions",Q5 Reg 44 visits,design/screens/Reg44.html,FR-CMP-4,05,Done
 T-067,M6,Phase 2 Core build,House dashboard and group overview from live data,G3 House dashboard; G1 Group overview,design/screens/HouseDashboard.html; design/screens/GroupOverview.html,"FR-CMP-2, FR-WF-1",27 §3,Done
-T-070,M7,"Phase 3 AI, portal, MCP","AI service: FastAPI app, model gateway with bedrock (eu-west-2) and stub providers, versioned prompt files",,,"FR-AI-4, NFR-13","11 §4-6, ADR-009",To do
+T-070,M7,"Phase 3 AI, portal, MCP","AI service: FastAPI app, model gateway with bedrock (eu-west-2) and stub providers, versioned prompt files",,,"FR-AI-4, NFR-13","11 §4-6, ADR-009",Done
 T-071,M7,"Phase 3 AI, portal, MCP","Retrieval: pgvector embeddings of signed records, scope filters applied before similarity search",,,FR-AI-4,11 §4,To do
 T-072,M7,"Phase 3 AI, portal, MCP","Validators: citation check, hallucinated-entity check, other-children filter, language filter",,,"FR-AI-2, FR-AI-7",11 §5,To do
 T-073,M7,"Phase 3 AI, portal, MCP",AIOutput and approval flow with decision log and edit diff; AI drafts inbox,Q6 AI drafts inbox,design/screens/AIDrafts.html,"FR-AI-3, FR-AI-5",08 §10,To do
