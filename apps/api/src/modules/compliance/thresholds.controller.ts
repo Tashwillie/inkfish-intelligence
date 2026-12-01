@@ -17,6 +17,7 @@ import {
   type RequestContext,
   type RequestDb,
 } from "../tenancy/public";
+import { readinessBoard } from "./readiness";
 import { londonDay } from "./runner";
 import {
   listOverdue,
@@ -29,6 +30,16 @@ import {
 @UseGuards(SessionGuard)
 export class ThresholdsController {
   // T-063. FR-CMP-4 / FR-CMP-5.
+  @Get("readiness")
+  async readiness(@Req() request: AuditRequest) {
+    const actor = requiredActor(request);
+    return withActor(actor, async (db) => {
+      const board = await readinessBoard(db, actor);
+      await writeAudit(db, actor, "read", "rule_result", actor.tenantId);
+      return board;
+    });
+  }
+
   @Get("overdue")
   async overdue(@Req() request: AuditRequest) {
     const actor = requiredActor(request);

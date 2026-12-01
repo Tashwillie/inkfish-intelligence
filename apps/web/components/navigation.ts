@@ -77,7 +77,7 @@ export const navigation: Record<NavMode, { scopeLabel: string; groups: readonly 
       {
         label: "Quality",
         items: [
-          { label: "Ofsted readiness", icon: check },
+          { label: "Ofsted readiness", icon: check, href: "/quality" },
           { label: "Actions", icon: list },
           { label: "Reg 44 & 45", icon: book },
           { label: "AI drafts", icon: layers },
