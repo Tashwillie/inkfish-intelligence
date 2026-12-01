@@ -86,6 +86,7 @@ export type AppPage =
   | "reports"
   | "evidence_packs"
   | "agreements"
+  | "portal_requests"
   | "my_learning";
 
 export type PageCopy = { title: string; summary: string };
@@ -219,6 +220,13 @@ export function canOpenPage(actor: AccessActor, page: AppPage, homeId?: string):
   }
   if (page === "group") return actor.role === "responsible_individual";
   if (page === "portal") return actor.role === "commissioner";
+  if (page === "portal_requests") {
+    return (
+      actor.role === "commissioner" ||
+      actor.role === "registered_manager" ||
+      actor.role === "responsible_individual"
+    );
+  }
   if (page === "agreements") {
     return (
       actor.role === "commissioner" ||
@@ -388,6 +396,12 @@ export function pageCopy(actor: AccessActor, page: AppPage, homeId?: string): Pa
   }
   if (page === "group") {
     return { title: "Group overview", summary: "You oversee every home in this organisation." };
+  }
+  if (page === "portal_requests") {
+    return {
+      title: "Requests",
+      summary: "Ask about a pack that has been shared with you. The home replies here. This is not a placement referral.",
+    };
   }
   if (page === "agreements") {
     return {
@@ -632,6 +646,7 @@ function pagePath(page: AppPage): string {
   if (page === "group") return "/group";
   if (page === "portal") return "/portal";
   if (page === "agreements") return "/portal/agreements";
+  if (page === "portal_requests") return "/portal/requests";
   return "/admin/users";
 }
 

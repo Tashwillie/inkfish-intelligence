@@ -105,6 +105,7 @@ export const navigation: Record<NavMode, { scopeLabel: string; groups: readonly 
           { label: "Users & roles", icon: gear, href: "/admin/users" },
           { label: "Settings", icon: gear, href: "/admin/settings" },
           { label: "Agreements", icon: folder, href: "/portal/agreements" },
+          { label: "Requests", icon: tray, href: "/portal/requests" },
         ],
       },
     ],
@@ -139,7 +140,7 @@ export const navigation: Record<NavMode, { scopeLabel: string; groups: readonly 
         items: [
           { label: "Overview", icon: grid, href: "/portal" },
           { label: "Children placed", icon: people, href: "/portal" },
-          { label: "Referrals & requests", icon: tray },
+          { label: "Referrals & requests", icon: tray, href: "/portal/requests" },
           { label: "Agreements & access", icon: folder, href: "/portal/agreements" },
         ],
       },

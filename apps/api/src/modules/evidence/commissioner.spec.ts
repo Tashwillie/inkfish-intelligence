@@ -6,6 +6,7 @@ import { Client } from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { closeRequestContext, withRequestContext, type RequestContext } from "../tenancy/public";
 import { commissionerChildPacks, commissionerOverview, groupPortalChildren } from "./commissioner";
+import { createRequest, listRequestThread, replyToRequest } from "./requests";
 
 const apiRoot = path.join(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../../.."), "apps", "api");
 const opaque = Buffer.from("opaque-fixture-not-plaintext");
@@ -32,6 +33,14 @@ const commissioner: RequestContext = {
   role: "commissioner",
   homeIds: [],
   authorityId: ids.authority,
+};
+
+const manager: RequestContext = {
+  tenantId: ids.tenant,
+  userId: ids.user,
+  role: "registered_manager",
+  homeIds: [ids.home],
+  authorityId: null,
 };
 
 describe("portal grouping", () => {
@@ -147,9 +156,23 @@ describe("commissioner portal", () => {
       withRequestContext(commissioner, (db) => commissionerChildPacks(db, commissioner, ids.otherChild)),
     ).rejects.toThrow();
   });
+
+  it("lets the commissioner ask and the manager reply on the shared pack", async () => {
+    const asked = await withRequestContext(commissioner, (db) =>
+      createRequest(db, commissioner, { evidencePackId: ids.pack, message: "Please confirm this is the agreed set." }),
+    );
+    expect(asked.kind).toBe("request");
+    const reply = await withRequestContext(manager, (db) =>
+      replyToRequest(db, manager, { evidencePackId: ids.pack, message: "The pack is the agreed set." }),
+    );
+    expect(reply.kind).toBe("response");
+    const thread = await withRequestContext(commissioner, (db) => listRequestThread(db, commissioner));
+    expect(thread.map((item) => item.kind)).toEqual(["request", "response"]);
+  });
 });
 
 async function clear(owner: Client) {
+  await owner.query("DELETE FROM commissioner_request WHERE tenant_id = $1", [ids.tenant]);
   await owner.query("DELETE FROM evidence_pack WHERE tenant_id = $1", [ids.tenant]);
   await owner.query("DELETE FROM placement WHERE tenant_id = $1", [ids.tenant]);
   await owner.query("DELETE FROM child WHERE tenant_id = $1", [ids.tenant]);
