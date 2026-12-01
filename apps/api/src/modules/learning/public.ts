@@ -47,12 +47,7 @@ export {
   listMyLearning,
   startOrResumeAttempt,
 } from "./attempts";
-export type {
-  AttemptDetail,
-  CmiCommitInput,
-  MyLearningBoard,
-  MyLearningItem,
-} from "./attempts";
+export type { AttemptDetail, CmiCommitInput, MyLearningBoard, MyLearningItem } from "./attempts";
 export {
   AssignmentValidationError,
   createAssignment,
@@ -68,3 +63,5 @@ export type {
 } from "./assignments";
 export { parseManifest, ScormValidationError, validateScormZip } from "./scorm-manifest";
 export type { ManifestSummary } from "./scorm-manifest";
+export { listTrainingMatrix } from "./training";
+export type { TrainingMatrix } from "./training";

@@ -64,6 +64,8 @@ const ids = {
   certificateOther: "00000000-0000-4000-8000-000000000f2a",
   learningReminderNorth: "00000000-0000-4000-8000-000000000f2b",
   learningReminderOther: "00000000-0000-4000-8000-000000000f2c",
+  timescaleNorth: "00000000-0000-4000-8000-000000000f2d",
+  timescaleOther: "00000000-0000-4000-8000-000000000f2e",
   childNorth: "00000000-0000-4000-8000-000000000181",
   childOther: "00000000-0000-4000-8000-000000000182",
   placementNorth: "00000000-0000-4000-8000-000000000183",
@@ -129,6 +131,7 @@ const smuggled = {
   course_attempt: "00000000-0000-4000-8000-000000000f34",
   certificate: "00000000-0000-4000-8000-000000000f35",
   learning_reminder: "00000000-0000-4000-8000-000000000f36",
+  qualification_timescale: "00000000-0000-4000-8000-000000000f37",
   framework: "00000000-0000-4000-8000-000000000e11",
   regulation_ref: "00000000-0000-4000-8000-000000000e12",
   quality_standard: "00000000-0000-4000-8000-000000000e13",
@@ -307,6 +310,11 @@ const visible = {
   },
   learning_reminder: {
     wide: [ids.learningReminderNorth],
+    north: [],
+    south: [],
+  },
+  qualification_timescale: {
+    wide: [ids.timescaleNorth],
     north: [],
     south: [],
   },
@@ -876,6 +884,21 @@ describe("isolation attempts", () => {
       ],
     );
     await owner.query(
+      `INSERT INTO qualification_timescale (
+        id, tenant_id, qualification_type, within_months, regulation_code, title, verified, created_by
+      ) VALUES
+        ($1, $3, 'L3', 24, 'CHR-2015-32', 'Level 3 Diploma for Residential Childcare', false, $5),
+        ($2, $4, 'L3', 24, 'CHR-2015-32', 'Level 3 Diploma for Residential Childcare', false, $6)`,
+      [
+        ids.timescaleNorth,
+        ids.timescaleOther,
+        ids.tenantA,
+        ids.tenantB,
+        ids.userRi,
+        ids.userOther,
+      ],
+    );
+    await owner.query(
       `INSERT INTO framework (id, tenant_id, code, version, title, status, effective_from) VALUES
         ($1, $3, 'TEST-FW', 1, 'North framework', 'active', '2026-04-01'),
         ($2, $4, 'TEST-FW', 1, 'Other framework', 'active', '2026-04-01')`,
@@ -1233,8 +1256,20 @@ describe("isolation attempts", () => {
           ${ids.tenantB}::uuid,
           ${ids.courseAssignmentOther}::uuid,
           ${ids.userOtherStaff}::uuid,
-          'email',
-          'due_soon'
+          'in_app',
+          'assigned'
+        )`,
+      qualification_timescale: Prisma.sql`INSERT INTO qualification_timescale
+        (id, tenant_id, qualification_type, within_months, regulation_code, title, verified, created_by)
+        VALUES (
+          ${smuggled.qualification_timescale}::uuid,
+          ${ids.tenantB}::uuid,
+          'L5',
+          36,
+          'CHR-2015-28',
+          'Level 5 Diploma for residential managers',
+          false,
+          ${ids.userOther}::uuid
         )`,
       framework: Prisma.sql`INSERT INTO framework
         (id, tenant_id, code, version, title, status, effective_from)
@@ -1393,6 +1428,10 @@ async function deleteFixtures(owner: Client) {
   await owner.query("DELETE FROM learning_reminder WHERE tenant_id = ANY($1::uuid[]) OR id = $2", [
     tenants,
     smuggled.learning_reminder,
+  ]);
+  await owner.query("DELETE FROM qualification_timescale WHERE tenant_id = ANY($1::uuid[]) OR id = $2", [
+    tenants,
+    smuggled.qualification_timescale,
   ]);
   await owner.query("DELETE FROM certificate WHERE tenant_id = ANY($1::uuid[]) OR id = $2", [
     tenants,

@@ -63,7 +63,8 @@ export class LearningController {
   @Post("assignments")
   async assign(@Req() request: AuditRequest, @Body() body: unknown) {
     const actor = requiredActor(request);
-    if (!body || typeof body !== "object") throw new BadRequestException("Send an assignment body.");
+    if (!body || typeof body !== "object")
+      throw new BadRequestException("Send an assignment body.");
     const record = body as Record<string, unknown>;
     try {
       return await withRequestContext(actor, async (db) => {
@@ -145,8 +146,17 @@ export class LearningController {
     const input = parseCmiCommit(record);
     try {
       return await withRequestContext(actor, async (db) => {
-        const updated = await commitAttemptCmi(db, actor, attemptId, input, publicBase(proto, host));
+        const updated = await commitAttemptCmi(
+          db,
+          actor,
+          attemptId,
+          input,
+          publicBase(proto, host),
+        );
         await writeAudit(db, actor, "write", "course_attempt", updated.id);
+        if (updated.certificateIssued && updated.certificateId) {
+          await writeAudit(db, actor, "write", "certificate", updated.certificateId);
+        }
         return updated;
       });
     } catch (error) {
@@ -179,8 +189,10 @@ function parseCmiCommit(record: Record<string, unknown>): CmiCommitInput {
   else if (record.score !== undefined && Number.isFinite(Number(record.score))) {
     input.score = Number(record.score);
   }
-  if (typeof record.bookmark === "string" || record.bookmark === null) input.bookmark = record.bookmark;
-  if (typeof record.totalTime === "string" || record.totalTime === null) input.totalTime = record.totalTime;
+  if (typeof record.bookmark === "string" || record.bookmark === null)
+    input.bookmark = record.bookmark;
+  if (typeof record.totalTime === "string" || record.totalTime === null)
+    input.totalTime = record.totalTime;
   return input;
 }
 
@@ -198,7 +210,10 @@ function requiredActor(request: AuditRequest): RequestContext {
   return actor;
 }
 
-async function withActor<T>(actor: RequestContext, load: (db: RequestDb) => Promise<T>): Promise<T> {
+async function withActor<T>(
+  actor: RequestContext,
+  load: (db: RequestDb) => Promise<T>,
+): Promise<T> {
   try {
     return await withRequestContext(actor, load);
   } catch (error) {

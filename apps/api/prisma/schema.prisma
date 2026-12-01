@@ -55,7 +55,8 @@ model Tenant {
   coursePackages        CoursePackage[]
   courseAssignments     CourseAssignment[]
   courseAttempts        CourseAttempt[]
-  certificates          Certificate[]
+  certificates            Certificate[]
+  qualificationTimescales QualificationTimescale[]
 
   @@map("tenant")
 }
@@ -581,6 +582,7 @@ model Qualification {
   tenant Tenant      @relation(fields: [tenantId], references: [id])
   staff  StaffMember @relation(fields: [staffId], references: [id], onDelete: Cascade)
 
+  @@unique([tenantId, staffId, type])
   @@index([tenantId, staffId])
   @@index([tenantId, dueBy])
   @@map("qualification")
@@ -785,6 +787,26 @@ model Certificate {
 
   @@index([tenantId, expiresAt])
   @@map("certificate")
+}
+
+// T-054. FR-LMS-6. DECISION-13. Editable framework data. verified stays false until legal review.
+model QualificationTimescale {
+  id                String   @id @db.Uuid
+  tenantId          String   @map("tenant_id") @db.Uuid
+  qualificationType String   @map("qualification_type")
+  withinMonths      Int      @map("within_months")
+  regulationCode    String   @map("regulation_code")
+  title             String
+  verified          Boolean  @default(false)
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy         String?  @map("created_by") @db.Uuid
+  updatedAt         DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id])
+
+  @@unique([tenantId, qualificationType])
+  @@index([tenantId])
+  @@map("qualification_timescale")
 }
 
 // Append-only. The migration grants the application role insert and select only.

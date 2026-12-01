@@ -95,7 +95,8 @@ erDiagram
 | CoursePackage | course_id, scorm_version (1.2/2004), manifest (jsonb), s3_prefix, validated_at |
 | CourseAssignment | course_id, assignee_type (user/role/home) + one of assignee_user_id / assignee_role / assignee_home_id, due_at, assigned_by, reason |
 | CourseAttempt | assignment_id, package_id, user_id, cmi_data (jsonb), completion_status, success_status, score, total_time, bookmark, started_at, completed_at |
-| Certificate | attempt_id (unique), issued_at, expires_at, file_key |
+| Certificate | attempt_id (unique), issued_at, expires_at, file_key. Issued when an attempt is completed and not failed. `expires_at` is `completed_at` plus the course refresher. Amber within 30 days, then red (FR-LMS-5) |
+| QualificationTimescale | qualification_type (L3, L5), within_months, regulation_code, title, verified. DECISION-13: 24 and 36 months, `verified = false` until legal review. Editable months; the API does not set verified |
 
 ## 8. Framework data (versioned)
 

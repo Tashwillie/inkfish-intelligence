@@ -47,6 +47,9 @@ export type AttemptDetail = {
   cmiData: Record<string, unknown>;
   startedAt: string;
   completedAt: string | null;
+  certificateId: string | null;
+  certificateExpiresAt: string | null;
+  certificateIssued: boolean;
   launch: LaunchUrl;
 };
 
@@ -288,6 +291,7 @@ export async function getAttemptDetail(
   context: RequestContext,
   attemptId: string,
   apiPublicBase: string,
+  certificateIssued = false,
 ): Promise<AttemptDetail> {
   assertLearner(context);
   if (!uuidPattern.test(attemptId)) throw new AccessDeniedError();
@@ -307,6 +311,8 @@ export async function getAttemptDetail(
       started_at: Date;
       completed_at: Date | null;
       user_id: string;
+      certificate_id: string | null;
+      certificate_expires_at: Date | null;
     }>
   >`
     SELECT
@@ -323,11 +329,14 @@ export async function getAttemptDetail(
       a.cmi_data,
       a.started_at,
       a.completed_at,
-      a.user_id::text
+      a.user_id::text,
+      cert.id::text AS certificate_id,
+      cert.expires_at AS certificate_expires_at
     FROM course_attempt AS a
     JOIN course_assignment AS ca ON ca.id = a.assignment_id
     JOIN course AS c ON c.id = ca.course_id
     JOIN course_package AS p ON p.id = a.package_id
+    LEFT JOIN certificate AS cert ON cert.attempt_id = a.id
     WHERE a.id = ${attemptId.toLowerCase()}::uuid
     LIMIT 1
   `;
@@ -354,6 +363,11 @@ export async function getAttemptDetail(
     cmiData: asObject(row.cmi_data),
     startedAt: row.started_at.toISOString(),
     completedAt: row.completed_at ? row.completed_at.toISOString() : null,
+    certificateId: row.certificate_id,
+    certificateExpiresAt: row.certificate_expires_at
+      ? row.certificate_expires_at.toISOString()
+      : null,
+    certificateIssued,
     launch,
   };
 }
@@ -414,7 +428,54 @@ export async function commitAttemptCmi(
     WHERE id = ${attemptId.toLowerCase()}::uuid
   `;
 
-  return getAttemptDetail(db, context, attemptId, apiPublicBase);
+  // T-054. FR-LMS-5. A pass writes one certificate. A failed attempt does not.
+  const certificateIssued = await issueCertificateIfPassed(
+    db,
+    context,
+    attemptId,
+    completion,
+    success,
+  );
+  return getAttemptDetail(db, context, attemptId, apiPublicBase, certificateIssued);
+}
+
+async function issueCertificateIfPassed(
+  db: RequestDb,
+  context: RequestContext,
+  attemptId: string,
+  completion: string,
+  success: string,
+): Promise<boolean> {
+  if (completion !== "completed" || success === "failed") return false;
+  const id = randomUUID();
+  const fileKey = `certificates/${context.tenantId}/${id}`;
+  const inserted = await db.$queryRaw<Array<{ id: string }>>`
+    INSERT INTO certificate (
+      id, tenant_id, attempt_id, issued_at, expires_at, file_key, created_by
+    )
+    SELECT
+      ${id}::uuid,
+      a.tenant_id,
+      a.id,
+      COALESCE(a.completed_at, now()),
+      CASE
+        WHEN c.refresher_months IS NULL THEN NULL
+        ELSE COALESCE(a.completed_at, now()) + (c.refresher_months * interval '1 month')
+      END,
+      ${fileKey},
+      ${context.userId}::uuid
+    FROM course_attempt AS a
+    JOIN course_assignment AS ca ON ca.id = a.assignment_id
+    JOIN course AS c ON c.id = ca.course_id
+    WHERE a.id = ${attemptId.toLowerCase()}::uuid
+      AND a.completion_status = 'completed'
+      AND a.success_status <> 'failed'
+      AND NOT EXISTS (
+        SELECT 1 FROM certificate AS existing WHERE existing.attempt_id = a.id
+      )
+    RETURNING id::text
+  `;
+  return inserted.length > 0;
 }
 
 async function ensureSelfAssignment(
@@ -457,7 +518,10 @@ function progressFromCmi(cmi: unknown, completion: string | null): number | null
     numberish(data["cmi.core.score.raw"]) ??
     numberish(data["cmi.score.raw"]);
   if (progress === null) return completion === "incomplete" ? 0 : null;
-  return Math.max(0, Math.min(100, progress <= 1 ? Math.round(progress * 100) : Math.round(progress)));
+  return Math.max(
+    0,
+    Math.min(100, progress <= 1 ? Math.round(progress * 100) : Math.round(progress)),
+  );
 }
 
 function deriveCompletion(input: CmiCommitInput, cmi: Record<string, unknown>): string {
@@ -477,8 +541,7 @@ function deriveCompletion(input: CmiCommitInput, cmi: Record<string, unknown>): 
 
 function deriveSuccess(input: CmiCommitInput, cmi: Record<string, unknown>): string {
   if (input.successStatus && successValues.has(input.successStatus)) return input.successStatus;
-  const value =
-    stringish(cmi["cmi.success_status"]) ?? stringish(cmi["cmi.core.lesson_status"]);
+  const value = stringish(cmi["cmi.success_status"]) ?? stringish(cmi["cmi.core.lesson_status"]);
   if (value === "passed") return "passed";
   if (value === "failed") return "failed";
   return "unknown";
@@ -513,7 +576,8 @@ function stringish(value: unknown): string | null {
 
 function numberish(value: unknown): number | null {
   if (typeof value === "number" && Number.isFinite(value)) return value;
-  if (typeof value === "string" && value.trim() && !Number.isNaN(Number(value))) return Number(value);
+  if (typeof value === "string" && value.trim() && !Number.isNaN(Number(value)))
+    return Number(value);
   return null;
 }
 

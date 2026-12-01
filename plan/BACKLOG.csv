@@ -39,7 +39,7 @@ T-050,M5,Phase 2 Core build,"Schema: Course, Package, Assignment, Attempt, Certi
 T-051,M5,Phase 2 Core build,"Course catalogue and SCORM upload: validate imsmanifest.xml, store package, signed delivery",L3 Courses & SCORM,design/screens/Courses.html,"FR-LMS-1, FR-LMS-3","07 §5, ADR-010",To do
 T-052,M5,Phase 2 Core build,SCORM player on scorm-again in a sandboxed iframe; CMI data to the API; bookmark and resume,L1 My learning,design/screens/MyLearning.html,FR-LMS-2,ADR-010,Done
 T-053,M5,Phase 2 Core build,"Assignments by role, home or person; due dates, refresher intervals, reminders",L1 My learning,design/screens/MyLearning.html,FR-LMS-4,04 F7,To do
-T-054,M5,Phase 2 Core build,"Training matrix, certificates, expiry; external qualifications (Level 3, Level 5) with evidence upload",L2 Training matrix,design/screens/TrainingMatrix.html,"FR-LMS-5, FR-LMS-6, FR-WF-2",05,To do
+T-054,M5,Phase 2 Core build,"Training matrix, certificates, expiry; external qualifications (Level 3, Level 5) with evidence upload",L2 Training matrix,design/screens/TrainingMatrix.html,"FR-LMS-5, FR-LMS-6, FR-WF-2",05,Done
 T-060,M6,Phase 2 Core build,"Schema: Framework, EvaluationArea, Criterion, CriterionStandard, EvidenceRule, RulePackVersion, RuleRun, RuleResult, Action",,,FR-CMP-6,08 §8-9,To do
 T-061,M6,Phase 2 Core build,"Rule pack v1 in packages/rules for the 2015 Regulations and SCCIF April 2026, with golden-fixture tests; draft pack for the proposed framework",,,FR-CMP-1,"05, ADR-004, ADR-005",To do
 T-062,M6,Phase 2 Core build,Rule runner: nightly BullMQ job per tenant and on-save checks; result history; create and close Actions,,,"FR-CMP-2, FR-CMP-3",07 §5,To do

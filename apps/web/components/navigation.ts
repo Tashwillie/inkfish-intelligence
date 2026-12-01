@@ -39,10 +39,7 @@ const chart = "M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-8";
 const gear =
   "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M4 12h2M18 12h2M12 4v2M12 18v2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M6.3 17.7l1.4-1.4M16.3 7.7l1.4-1.4";
 
-export const navigation: Record<
-  NavMode,
-  { scopeLabel: string; groups: readonly NavGroup[] }
-> = {
+export const navigation: Record<NavMode, { scopeLabel: string; groups: readonly NavGroup[] }> = {
   provider: {
     scopeLabel: "Home",
     groups: [
@@ -95,6 +92,7 @@ export const navigation: Record<
           { label: "Supervision", icon: chat, href: "/supervision" },
           { label: "Safer recruitment", icon: lock },
           { label: "Courses", icon: cap, href: "/learning/courses" },
+          { label: "Training matrix", icon: cap, href: "/learning/matrix" },
           { label: "Policies", icon: folder },
         ],
       },

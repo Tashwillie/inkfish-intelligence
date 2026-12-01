@@ -61,3 +61,20 @@ export type {
   RotaImportReport,
   RotaShiftRow,
 } from "./rota";
+
+// T-054. FR-LMS-6 / FR-WF-2. DECISION-13.
+export {
+  attachQualificationEvidence,
+  defaultQualificationTimescales,
+  listQualifications,
+  listQualificationTimescales,
+  openQualificationEvidence,
+  QualificationValidationError,
+  recordExternalQualification,
+  updateQualificationTimescale,
+} from "./qualifications";
+export type {
+  QualificationRecord,
+  QualificationTimescale,
+  RecordQualificationInput,
+} from "./qualifications";

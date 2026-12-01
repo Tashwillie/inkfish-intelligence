@@ -7,6 +7,7 @@ export function Card({
   bodyClassName = "",
   tone = "light",
   flush = false,
+  id,
 }: {
   title: string;
   actions?: ReactNode;
@@ -14,9 +15,13 @@ export function Card({
   bodyClassName?: string;
   tone?: "light" | "dark";
   flush?: boolean;
+  id?: string;
 }) {
   return (
-    <section className={tone === "dark" ? "surface-card-dark flex flex-col" : "surface-card flex flex-col"}>
+    <section
+      id={id}
+      className={tone === "dark" ? "surface-card-dark flex flex-col" : "surface-card flex flex-col"}
+    >
       <header className="flex items-center gap-2.5 border-b border-[var(--hairline)] px-[18px] py-[14px]">
         <h2 className="m-0 text-[length:var(--text-h2)] leading-[var(--lh-h2)] font-bold tracking-[-0.005em]">
           {title}

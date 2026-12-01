@@ -209,6 +209,9 @@ describe("learner attempts and cmi", () => {
     );
     expect(completed.completionStatus).toBe("completed");
     expect(completed.completedAt).toBeTruthy();
+    expect(completed.certificateIssued).toBe(true);
+    expect(completed.certificateId).toBeTruthy();
+    expect(completed.certificateExpiresAt).toBeTruthy();
   });
 
   it("hides another learner's attempt", async () => {

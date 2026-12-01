@@ -74,6 +74,7 @@ export type AppPage =
   | "rota"
   | "data_import"
   | "courses"
+  | "training_matrix"
   | "my_learning";
 
 export type PageCopy = { title: string; summary: string };
@@ -100,7 +101,12 @@ export function decideAccess(actor: AccessActor, target: AccessTarget): AccessDe
   }
 
   if (target.kind === "evidence" && actor.role === "commissioner") {
-    if (!target.approved || !isUuid(target.homeId) || !sameId(actor.authorityId, target.authorityId)) return "deny";
+    if (
+      !target.approved ||
+      !isUuid(target.homeId) ||
+      !sameId(actor.authorityId, target.authorityId)
+    )
+      return "deny";
     return "allow";
   }
 
@@ -180,7 +186,8 @@ export function canOpenPage(actor: AccessActor, page: AppPage, homeId?: string):
     page === "staff_profile" ||
     page === "supervision" ||
     page === "rota" ||
-    page === "courses"
+    page === "courses" ||
+    page === "training_matrix"
   ) {
     return actor.role === "registered_manager" || actor.role === "responsible_individual";
   }
@@ -258,19 +265,28 @@ export function pageCopy(actor: AccessActor, page: AppPage, homeId?: string): Pa
   if (page === "rota") {
     return {
       title: "Rota & leave",
-      summary: "Shifts for the week, leave requests, and CSV import from your rota tool. No optimisation.",
+      summary:
+        "Shifts for the week, leave requests, and CSV import from your rota tool. No optimisation.",
     };
   }
   if (page === "data_import") {
     return {
       title: "Data import",
-      summary: "Bring records in from spreadsheets. Nothing goes live until you approve the checked batch.",
+      summary:
+        "Bring records in from spreadsheets. Nothing goes live until you approve the checked batch.",
     };
   }
   if (page === "courses") {
     return {
       title: "Courses & SCORM",
       summary: "Build the catalogue: upload SCORM packages and set who must complete them.",
+    };
+  }
+  if (page === "training_matrix") {
+    return {
+      title: "Training matrix",
+      summary:
+        "Mandatory training by role. A pass issues a certificate. Expiry turns amber within 30 days, then red. Level 3 and Level 5 timescales are editable and not yet verified.",
     };
   }
   if (page === "my_learning") {
@@ -330,7 +346,8 @@ export function pageCopy(actor: AccessActor, page: AppPage, homeId?: string): Pa
   if (page === "daily_logs") {
     return {
       title: "Daily logs",
-      summary: "Every entry is tagged to a Quality Standard. Signed logs cannot be changed, only added to.",
+      summary:
+        "Every entry is tagged to a Quality Standard. Signed logs cannot be changed, only added to.",
     };
   }
   if (page === "new_log") {
@@ -342,7 +359,8 @@ export function pageCopy(actor: AccessActor, page: AppPage, homeId?: string): Pa
   if (page === "incidents") {
     return {
       title: "Incidents",
-      summary: "Incidents, physical interventions and notifiable events. Signed records cannot be changed, only added to.",
+      summary:
+        "Incidents, physical interventions and notifiable events. Signed records cannot be changed, only added to.",
     };
   }
   if (page === "incident_detail") {
@@ -360,7 +378,8 @@ export function pageCopy(actor: AccessActor, page: AppPage, homeId?: string): Pa
   if (page === "missing") {
     return {
       title: "Missing from care",
-      summary: "Live episodes follow the agreed protocol. Every step is time-stamped for the record.",
+      summary:
+        "Live episodes follow the agreed protocol. Every step is time-stamped for the record.",
     };
   }
   if (page === "missing_detail") {
@@ -385,13 +404,15 @@ export function pageCopy(actor: AccessActor, page: AppPage, homeId?: string): Pa
   if (page === "health_education") {
     return {
       title: "Health & education",
-      summary: "Appointments, health notes, attendance and education records for young people in your homes.",
+      summary:
+        "Appointments, health notes, attendance and education records for young people in your homes.",
     };
   }
   if (page === "new_health_education") {
     return {
       title: "New health or education note",
-      summary: "Record a health appointment or education note. Dose and clinical advice stay with the clinician.",
+      summary:
+        "Record a health appointment or education note. Dose and clinical advice stay with the clinician.",
     };
   }
   if (page === "health_education_detail") {
@@ -500,13 +521,15 @@ function landingPage(role: MvpRole): AppPage {
 
 function pagePath(page: AppPage): string {
   if (page === "shift") return "/shift";
-  if (page === "handover" || page === "new_handover" || page === "handover_detail") return "/handover";
+  if (page === "handover" || page === "new_handover" || page === "handover_detail")
+    return "/handover";
   if (page === "tasks" || page === "new_task") return "/tasks";
   if (page === "homes" || page === "home") return "/homes";
   if (page === "staff" || page === "staff_profile") return "/staff";
   if (page === "supervision") return "/supervision";
   if (page === "rota") return "/rota";
   if (page === "courses") return "/learning/courses";
+  if (page === "training_matrix") return "/learning/matrix";
   if (page === "my_learning") return "/learning";
   if (page === "data_import") return "/admin/import";
   if (page === "group") return "/group";
@@ -532,7 +555,9 @@ function assignedHome(actor: AccessActor, homeId: string): boolean {
 }
 
 function sameId(left: string | null, right: string): boolean {
-  return left !== null && isUuid(left) && isUuid(right) && left.toLowerCase() === right.toLowerCase();
+  return (
+    left !== null && isUuid(left) && isUuid(right) && left.toLowerCase() === right.toLowerCase()
+  );
 }
 
 function isUuid(value: string): boolean {
