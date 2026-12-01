@@ -66,6 +66,14 @@ const ids = {
   learningReminderOther: "00000000-0000-4000-8000-000000000f2c",
   timescaleNorth: "00000000-0000-4000-8000-000000000f2d",
   timescaleOther: "00000000-0000-4000-8000-000000000f2e",
+  rulePackNorth: "00000000-0000-4000-8000-000000000e21",
+  rulePackOther: "00000000-0000-4000-8000-000000000e22",
+  ruleRunNorth: "00000000-0000-4000-8000-000000000e23",
+  ruleRunOther: "00000000-0000-4000-8000-000000000e24",
+  ruleResultNorth: "00000000-0000-4000-8000-000000000e25",
+  ruleResultOther: "00000000-0000-4000-8000-000000000e26",
+  complianceActionNorth: "00000000-0000-4000-8000-000000000e27",
+  complianceActionOther: "00000000-0000-4000-8000-000000000e28",
   childNorth: "00000000-0000-4000-8000-000000000181",
   childOther: "00000000-0000-4000-8000-000000000182",
   placementNorth: "00000000-0000-4000-8000-000000000183",
@@ -132,6 +140,10 @@ const smuggled = {
   certificate: "00000000-0000-4000-8000-000000000f35",
   learning_reminder: "00000000-0000-4000-8000-000000000f36",
   qualification_timescale: "00000000-0000-4000-8000-000000000f37",
+  rule_pack_version: "00000000-0000-4000-8000-000000000e31",
+  rule_run: "00000000-0000-4000-8000-000000000e32",
+  rule_result: "00000000-0000-4000-8000-000000000e33",
+  compliance_action: "00000000-0000-4000-8000-000000000e34",
   framework: "00000000-0000-4000-8000-000000000e11",
   regulation_ref: "00000000-0000-4000-8000-000000000e12",
   quality_standard: "00000000-0000-4000-8000-000000000e13",
@@ -352,6 +364,26 @@ const visible = {
     wide: [ids.evidenceA],
     north: [ids.evidenceA],
     south: [ids.evidenceA],
+  },
+  rule_pack_version: {
+    wide: [ids.rulePackNorth],
+    north: [ids.rulePackNorth],
+    south: [ids.rulePackNorth],
+  },
+  rule_run: {
+    wide: [ids.ruleRunNorth],
+    north: [],
+    south: [],
+  },
+  rule_result: {
+    wide: [ids.ruleResultNorth],
+    north: [],
+    south: [],
+  },
+  compliance_action: {
+    wide: [ids.complianceActionNorth],
+    north: [],
+    south: [],
   },
 } as const;
 
@@ -899,6 +931,80 @@ describe("isolation attempts", () => {
       ],
     );
     await owner.query(
+      `INSERT INTO rule_pack_version (
+        id, tenant_id, pack_id, version, git_sha, approved_by, approved_at, created_by
+      ) VALUES
+        ($1, $3, 'sccif-2015', '0.0.0', 'abc1234', $5, $7::timestamptz, $5),
+        ($2, $4, 'sccif-2015', '0.0.0', 'abc1234', $6, $7::timestamptz, $6)`,
+      [
+        ids.rulePackNorth,
+        ids.rulePackOther,
+        ids.tenantA,
+        ids.tenantB,
+        ids.userRi,
+        ids.userOther,
+        validFrom,
+      ],
+    );
+    await owner.query(
+      `INSERT INTO rule_run (
+        id, tenant_id, pack_version_id, trigger, started_at, finished_at, created_by
+      ) VALUES
+        ($1, $3, $5, 'nightly', $7::timestamptz, $7::timestamptz, $8),
+        ($2, $4, $6, 'nightly', $7::timestamptz, $7::timestamptz, $9)`,
+      [
+        ids.ruleRunNorth,
+        ids.ruleRunOther,
+        ids.tenantA,
+        ids.tenantB,
+        ids.rulePackNorth,
+        ids.rulePackOther,
+        validFrom,
+        ids.userRi,
+        ids.userOther,
+      ],
+    );
+    await owner.query(
+      `INSERT INTO rule_result (
+        id, tenant_id, run_id, rule_code, regulation_reference, scope_type, scope_id, home_id,
+        status, explanation, evidence_record_ids, created_by
+      ) VALUES
+        ($1, $3, $5, 'QS1-DAILY-LOG', 'CHR-2015-6', 'home', $7, $7, 'amber', 'A daily log is missing.', '{}', $9),
+        ($2, $4, $6, 'QS1-DAILY-LOG', 'CHR-2015-6', 'home', $8, $8, 'amber', 'A daily log is missing.', '{}', $10)`,
+      [
+        ids.ruleResultNorth,
+        ids.ruleResultOther,
+        ids.tenantA,
+        ids.tenantB,
+        ids.ruleRunNorth,
+        ids.ruleRunOther,
+        ids.homeA,
+        ids.homeB,
+        ids.userRi,
+        ids.userOther,
+      ],
+    );
+    await owner.query(
+      `INSERT INTO compliance_action (
+        id, tenant_id, home_id, source, source_id, owner_id, due_at, status, created_by
+      ) VALUES
+        ($1, $3, $5, 'rule_result', $7, $9, $11::timestamptz, 'open', $9),
+        ($2, $4, $6, 'rule_result', $8, $10, $11::timestamptz, 'open', $10)`,
+      [
+        ids.complianceActionNorth,
+        ids.complianceActionOther,
+        ids.tenantA,
+        ids.tenantB,
+        ids.homeA,
+        ids.homeB,
+        ids.ruleResultNorth,
+        ids.ruleResultOther,
+        ids.userRi,
+        ids.userOther,
+        validFrom,
+      ],
+    );
+    await owner.query(
       `INSERT INTO framework (id, tenant_id, code, version, title, status, effective_from) VALUES
         ($1, $3, 'TEST-FW', 1, 'North framework', 'active', '2026-04-01'),
         ($2, $4, 'TEST-FW', 1, 'Other framework', 'active', '2026-04-01')`,
@@ -1339,6 +1445,52 @@ describe("isolation attempts", () => {
           ARRAY['daily_log'],
           'child'
         )`,
+      rule_pack_version: Prisma.sql`INSERT INTO rule_pack_version
+        (id, tenant_id, pack_id, version, created_by)
+        VALUES (
+          ${smuggled.rule_pack_version}::uuid,
+          ${ids.tenantB}::uuid,
+          'smuggle-pack',
+          '9.9.9',
+          ${ids.userOther}::uuid
+        )`,
+      rule_run: Prisma.sql`INSERT INTO rule_run
+        (id, tenant_id, pack_version_id, trigger, started_at, created_by)
+        VALUES (
+          ${smuggled.rule_run}::uuid,
+          ${ids.tenantB}::uuid,
+          ${ids.rulePackOther}::uuid,
+          'on_save',
+          ${validFrom}::timestamptz,
+          ${ids.userOther}::uuid
+        )`,
+      rule_result: Prisma.sql`INSERT INTO rule_result
+        (id, tenant_id, run_id, rule_code, regulation_reference, scope_type, scope_id, home_id, status, explanation, created_by)
+        VALUES (
+          ${smuggled.rule_result}::uuid,
+          ${ids.tenantB}::uuid,
+          ${ids.ruleRunOther}::uuid,
+          'SMUGGLE-RULE',
+          'CHR-2015-6',
+          'home',
+          ${ids.homeB}::uuid,
+          ${ids.homeB}::uuid,
+          'red',
+          'Smuggled result',
+          ${ids.userOther}::uuid
+        )`,
+      compliance_action: Prisma.sql`INSERT INTO compliance_action
+        (id, tenant_id, home_id, source, owner_id, due_at, status, created_by)
+        VALUES (
+          ${smuggled.compliance_action}::uuid,
+          ${ids.tenantB}::uuid,
+          ${ids.homeB}::uuid,
+          'reg44',
+          ${ids.userOther}::uuid,
+          ${validFrom}::timestamptz,
+          'open',
+          ${ids.userOther}::uuid
+        )`,
     };
     const discovered = await forcedTables(owner);
     expect(missingCoverage(discovered, Object.keys(writes))).toEqual([]);
@@ -1416,6 +1568,22 @@ async function deleteFixtures(owner: Client) {
   await owner.query("DELETE FROM audit_event WHERE tenant_id = ANY($1::uuid[]) OR id = $2", [
     tenants,
     smuggled.audit,
+  ]);
+  await owner.query("DELETE FROM compliance_action WHERE tenant_id = ANY($1::uuid[]) OR id = $2", [
+    tenants,
+    smuggled.compliance_action,
+  ]);
+  await owner.query("DELETE FROM rule_result WHERE tenant_id = ANY($1::uuid[]) OR id = $2", [
+    tenants,
+    smuggled.rule_result,
+  ]);
+  await owner.query("DELETE FROM rule_run WHERE tenant_id = ANY($1::uuid[]) OR id = $2", [
+    tenants,
+    smuggled.rule_run,
+  ]);
+  await owner.query("DELETE FROM rule_pack_version WHERE tenant_id = ANY($1::uuid[]) OR id = $2", [
+    tenants,
+    smuggled.rule_pack_version,
   ]);
   await owner.query("DELETE FROM notification WHERE tenant_id = ANY($1::uuid[]) OR id = $2", [
     tenants,

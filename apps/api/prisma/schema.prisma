@@ -57,6 +57,10 @@ model Tenant {
   courseAttempts        CourseAttempt[]
   certificates            Certificate[]
   qualificationTimescales QualificationTimescale[]
+  rulePackVersions        RulePackVersion[]
+  ruleRuns                RuleRun[]
+  ruleResults             RuleResult[]
+  complianceActions       ComplianceAction[]
 
   @@map("tenant")
 }
@@ -79,6 +83,7 @@ model User {
   staffMembers       StaffMember[]
   courseAssignments  CourseAssignment[] @relation("CourseAssignmentUser")
   courseAttempts     CourseAttempt[]
+  complianceActions  ComplianceAction[]
 
   @@unique([tenantId, email])
   @@index([tenantId])
@@ -104,6 +109,8 @@ model Home {
   staffTasks        StaffTask[]
   staffShifts       StaffShift[]
   courseAssignments CourseAssignment[] @relation("CourseAssignmentHome")
+  ruleResults       RuleResult[]
+  complianceActions ComplianceAction[]
 
   @@index([tenantId])
   @@map("home")
@@ -509,6 +516,95 @@ model EvidenceRule {
   @@unique([tenantId, frameworkId, ruleCode])
   @@index([tenantId, frameworkId])
   @@map("evidence_rule")
+}
+
+// T-060. FR-CMP-6. Compliance history. Rule results are append-only.
+model RulePackVersion {
+  id         String    @id @db.Uuid
+  tenantId   String    @map("tenant_id") @db.Uuid
+  packId     String    @map("pack_id")
+  version    String
+  gitSha     String?   @map("git_sha")
+  approvedBy String?   @map("approved_by") @db.Uuid
+  approvedAt DateTime? @map("approved_at") @db.Timestamptz(6)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy  String?   @map("created_by") @db.Uuid
+  updatedAt  DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant Tenant    @relation(fields: [tenantId], references: [id])
+  runs   RuleRun[]
+
+  @@unique([tenantId, packId, version])
+  @@index([tenantId, packId])
+  @@map("rule_pack_version")
+}
+
+model RuleRun {
+  id            String    @id @db.Uuid
+  tenantId      String    @map("tenant_id") @db.Uuid
+  packVersionId String    @map("pack_version_id") @db.Uuid
+  trigger       String
+  startedAt     DateTime  @default(now()) @map("started_at") @db.Timestamptz(6)
+  finishedAt    DateTime? @map("finished_at") @db.Timestamptz(6)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy     String?   @map("created_by") @db.Uuid
+  updatedAt     DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant      Tenant          @relation(fields: [tenantId], references: [id])
+  packVersion RulePackVersion @relation(fields: [packVersionId], references: [id])
+  results     RuleResult[]
+
+  @@index([tenantId, startedAt(sort: Desc)])
+  @@map("rule_run")
+}
+
+model RuleResult {
+  id                   String   @id @db.Uuid
+  tenantId             String   @map("tenant_id") @db.Uuid
+  runId                String   @map("run_id") @db.Uuid
+  ruleCode             String   @map("rule_code")
+  regulationReference  String   @map("regulation_reference")
+  scopeType            String   @map("scope_type")
+  scopeId              String   @map("scope_id") @db.Uuid
+  homeId               String   @map("home_id") @db.Uuid
+  status               String
+  explanation          String
+  evidenceRecordIds    String[] @default([]) @map("evidence_record_ids") @db.Uuid
+  createdAt            DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy            String?  @map("created_by") @db.Uuid
+
+  tenant Tenant  @relation(fields: [tenantId], references: [id])
+  run    RuleRun @relation(fields: [runId], references: [id])
+  home   Home    @relation(fields: [homeId], references: [id])
+
+  @@index([tenantId, runId])
+  @@index([tenantId, homeId, status])
+  @@index([tenantId, scopeType, scopeId])
+  @@map("rule_result")
+}
+
+model ComplianceAction {
+  id              String    @id @db.Uuid
+  tenantId        String    @map("tenant_id") @db.Uuid
+  homeId          String    @map("home_id") @db.Uuid
+  source          String
+  sourceId        String?   @map("source_id") @db.Uuid
+  ownerId         String    @map("owner_id") @db.Uuid
+  dueAt           DateTime  @map("due_at") @db.Timestamptz(6)
+  status          String    @default("open")
+  closedAt        DateTime? @map("closed_at") @db.Timestamptz(6)
+  closedEvidence  String?   @map("closed_evidence")
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy       String?   @map("created_by") @db.Uuid
+  updatedAt       DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id])
+  home   Home   @relation(fields: [homeId], references: [id])
+  owner  User   @relation(fields: [ownerId], references: [id])
+
+  @@index([tenantId, homeId, status, dueAt])
+  @@index([tenantId, ownerId, status])
+  @@map("compliance_action")
 }
 
 // T-032 / T-040. DECISION-22. Task table for workforce (FR-WF-1).

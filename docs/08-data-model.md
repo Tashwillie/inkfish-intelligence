@@ -114,10 +114,10 @@ erDiagram
 
 | Entity | Key fields | Notes |
 |---|---|---|
-| RulePackVersion | version, git_sha, approved_by, approved_at | |
-| RuleRun | tenant_id, pack_version, started_at, finished_at, trigger (nightly/on-save) | |
-| RuleResult | run_id, rule_code, scope_type, scope_id, status (R/A/G), evidence_record_ids[], explanation | Full history, explainable |
-| Action | source (rule_result/record/reg44), owner_id, due_at, status, closed_evidence | Closes the loop |
+| RulePackVersion | pack_id, version, git_sha, approved_by, approved_at | Readable by the tenant. Only the responsible individual or tenant admin can write it |
+| RuleRun | pack_version_id, started_at, finished_at, trigger (nightly/on_save) | Hidden from commissioners |
+| RuleResult | run_id, rule_code, regulation_reference, scope_type (home/child), scope_id, home_id, status (red/amber/green), evidence_record_ids[], explanation | Append-only. `home_id` is stored so row-level security does not join the child table. A home scope must use that home as `scope_id` |
+| Action (`compliance_action`) | home_id, source (rule_result/record/reg44), source_id, owner_id, due_at, status (open/closed), closed_at, closed_evidence | No hard delete. The owner can see their own row |
 
 ## 10. AI, evidence, integration, audit
 
