@@ -4,11 +4,13 @@ import {
   Controller,
   ForbiddenException,
   Get,
+  Header,
   NotFoundException,
   Param,
   Post,
   Put,
   Req,
+  Res,
   UseGuards,
 } from "@nestjs/common";
 import { recordAudit, type AuditRequest } from "../audit/public";
@@ -22,6 +24,7 @@ import {
 import { listActions } from "./actions-board";
 import { listGroupHomes } from "./group";
 import { readinessBoard } from "./readiness";
+import { buildReadinessPdf } from "./readiness-pdf";
 import {
   addReg44Recommendation,
   listReg44Visits,
@@ -114,6 +117,23 @@ export class ThresholdsController {
       await writeAudit(db, actor, "read", "compliance_action", actor.tenantId);
       return { items };
     });
+  }
+
+  @Get("readiness.pdf")
+  @Header("Cache-Control", "private, no-store")
+  async readinessPdf(
+    @Req() request: AuditRequest,
+    @Res() response: { setHeader: (name: string, value: string) => void; send: (body: Buffer) => void },
+  ) {
+    const actor = requiredActor(request);
+    const pdf = await withRequestContext(actor, async (db) => {
+      const board = await readinessBoard(db, actor);
+      await writeAudit(db, actor, "read", "rule_result", actor.tenantId);
+      return buildReadinessPdf(board.standards);
+    });
+    response.setHeader("Content-Type", "application/pdf");
+    response.setHeader("Content-Disposition", 'attachment; filename="readiness.pdf"');
+    response.send(pdf);
   }
 
   @Get("readiness")

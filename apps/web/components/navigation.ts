@@ -100,7 +100,7 @@ export const navigation: Record<NavMode, { scopeLabel: string; groups: readonly 
         label: "Admin",
         items: [
           { label: "Evidence packs", icon: folder },
-          { label: "Reports", icon: chart },
+          { label: "Reports", icon: chart, href: "/admin/reports" },
           { label: "Data import", icon: folder, href: "/admin/import" },
           { label: "Users & roles", icon: gear, href: "/admin/users" },
           { label: "Settings", icon: gear, href: "/admin/settings" },

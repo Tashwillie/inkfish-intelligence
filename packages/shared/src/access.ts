@@ -82,6 +82,7 @@ export type AppPage =
   | "reg44"
   | "reg45"
   | "ai_drafts"
+  | "reports"
   | "my_learning";
 
 export type PageCopy = { title: string; summary: string };
@@ -200,7 +201,8 @@ export function canOpenPage(actor: AccessActor, page: AppPage, homeId?: string):
     page === "actions" ||
     page === "reg44" ||
     page === "reg45" ||
-    page === "ai_drafts"
+    page === "ai_drafts" ||
+    page === "reports"
   ) {
     return actor.role === "registered_manager" || actor.role === "responsible_individual";
   }
@@ -313,6 +315,12 @@ export function pageCopy(actor: AccessActor, page: AppPage, homeId?: string): Pa
     return {
       title: "Reg 45 review",
       summary: "A first draft by Quality Standard. Each evidence sentence names its source records.",
+    };
+  }
+  if (page === "reports") {
+    return {
+      title: "Reports",
+      summary: "One-click exports. Readiness is counts only and does not name children.",
     };
   }
   if (page === "ai_drafts") {
@@ -588,6 +596,7 @@ function pagePath(page: AppPage): string {
   if (page === "reg44") return "/quality/reg44";
   if (page === "reg45") return "/quality/reg45";
   if (page === "ai_drafts") return "/ai/drafts";
+  if (page === "reports") return "/admin/reports";
   if (page === "group") return "/group";
   if (page === "portal") return "/portal";
   return "/admin/users";
