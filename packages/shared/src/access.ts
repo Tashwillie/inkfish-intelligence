@@ -88,6 +88,7 @@ export type AppPage =
   | "agreements"
   | "portal_requests"
   | "integrations"
+  | "audit_log"
   | "my_learning";
 
 export type PageCopy = { title: string; summary: string };
@@ -231,6 +232,13 @@ export function canOpenPage(actor: AccessActor, page: AppPage, homeId?: string):
   if (page === "agreements") {
     return (
       actor.role === "commissioner" ||
+      actor.role === "registered_manager" ||
+      actor.role === "responsible_individual" ||
+      actor.role === "tenant_admin"
+    );
+  }
+  if (page === "audit_log") {
+    return (
       actor.role === "registered_manager" ||
       actor.role === "responsible_individual" ||
       actor.role === "tenant_admin"
@@ -400,6 +408,12 @@ export function pageCopy(actor: AccessActor, page: AppPage, homeId?: string): Pa
   }
   if (page === "group") {
     return { title: "Group overview", summary: "You oversee every home in this organisation." };
+  }
+  if (page === "audit_log") {
+    return {
+      title: "Audit log",
+      summary: "Who read or wrote what, by identifier. The export does not include record text.",
+    };
   }
   if (page === "integrations") {
     return {
@@ -658,6 +672,7 @@ function pagePath(page: AppPage): string {
   if (page === "agreements") return "/portal/agreements";
   if (page === "portal_requests") return "/portal/requests";
   if (page === "integrations") return "/admin/integrations";
+  if (page === "audit_log") return "/admin/audit";
   return "/admin/users";
 }
 

@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 import { APP_INTERCEPTOR } from "@nestjs/core";
+import { AuditModule } from "./modules/audit/audit.module";
 import { AuditInterceptor } from "./modules/audit/public";
 import { AiModule } from "./modules/ai-gateway/ai.module";
 import { CareModule } from "./modules/care/care.module";
@@ -17,6 +18,7 @@ import { WorkforceModule } from "./modules/workforce/workforce.module";
   imports: [
     HealthModule,
     TenancyModule,
+    AuditModule,
     ChildModule,
     CareModule,
     AiModule,
