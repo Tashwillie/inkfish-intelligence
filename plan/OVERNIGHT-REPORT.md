@@ -2,47 +2,45 @@
 
 Branch: `overnight-build` only. Nothing was merged, and no pull request was opened.
 
-## Where this session started
-
-Latest commit before this session: `8e8fb75` (local WIP). The backlog file still said almost every ticket was "To do", but the code already covered M1–M4 and learning tickets T-050 to T-053 (schema, catalogue, SCORM player, assignments and reminders). The next open ticket was **T-054**.
-
-## Ticket completed
+## Tickets completed
 
 | Ticket | Commit | What landed |
 |---|---|---|
-| T-054 | `4c32acf` | Training matrix at `/learning/matrix`, certificate on a passed attempt, amber within 30 days then red, external Level 3 / Level 5 qualifications with evidence upload. FR-LMS-5, FR-LMS-6, FR-WF-2. |
+| T-054 | `4c32acf` | Training matrix, certificate on a pass, amber within 30 days then red, Level 3 / Level 5 evidence. |
+| T-060 | `451064f` | Rule pack versions, runs, append-only results, and actions. Framework tables were already there from T-022. |
+| T-061 | `2e85d23` | Rule pack 1.0.0: 15 pure rules with green, amber, red and missing-data fixtures. Draft 2027 pack only regroups them. |
+| T-062 | `a6ac335` | Nightly BullMQ sweep at 02:00 London, and an on-save check when a daily log is signed. Red and amber open an action; a later green closes it. |
+| T-063 | `397e8f5` | Settings at `/admin/settings`: editable notification thresholds, and supervision, training, plan reviews and open actions that are overdue or due within 30 days. |
+| T-064 | `9f1317b` | Ofsted readiness at `/quality` and standard detail at `/quality/standards/[code]`. Each status shows the rule, regulation and source record ids. |
+| T-065 | `863873c` | Actions list at `/actions`, open and closed, from the same rows the runner writes. |
 
-## Decision default applied
+`plan/BACKLOG.csv` now marks T-001 through T-054 and T-060 through T-065 as done. That matches the code on this branch, not only this session.
 
-| # | Applied | Why |
+## Decision defaults applied
+
+| # | Where | What |
 |---|---|---|
-| 13 | Yes, in T-054 | Level 3 within 24 months of the care-role start date and Level 5 within 36 months, stored in `qualification_timescale` with `verified = false`. Managers can change the months. The API cannot mark a timescale verified. This is the default already written in `plan/OPEN-DECISIONS.md`, taken from `docs/00b-mvp-specification.md`. Regulations 32 and 28 are still unverified in `docs/05-regulatory-requirements-map.md`. |
+| 13 | T-054 | Level 3 within 24 months and Level 5 within 36 months, stored in `qualification_timescale` with `verified = false`. Managers can change the months. The API cannot mark a timescale verified. Regulations 32 and 28 are still unverified in `docs/05`. |
 
-No other open decision was needed for this ticket. Go-live blockers (licence, first placement date, data sharing agreements, legal review, ISO and DPO appointments) were left for the owner.
+No other numbered decision was required for T-060 to T-065. Action due dates of 7 days (red) and 14 days (amber) are an operational choice in the runner, not a regulation. Notification thresholds start at the values on the settings page (for example a weekly voice-of-the-child interval, not the sample “every 3 days” in the design) and a manager can change them. They are not a verified legal limit.
 
 ## Left for the owner
 
-- Confirm or replace decision 13, then record it in `docs/12-adrs.md`. Until then the rows stay `verified = false`.
-- UK residency checks 19 (WorkOS) and 20 (Sentry) are still open. Nothing in this change sends data to either.
-- Decisions 14, 15 and 17 stay open. They are needed later (Bedrock, SMS, backups) and were not guessed.
-- The training matrix does not copy the design's AI booking panel, export, print or "book session" controls. Those need later tickets (AI drafts, and a real booking flow). Status is a chip with words, not a colour-only block.
-- Milestone M5's "done when" line (a SCORM 1.2 and a 2004 course play, resume, and write completion to the matrix in the browser) was not walked in Playwright this session. The API test covers certificate issue, resume was already in T-052, and the matrix reads that certificate.
+- Confirm or replace decision 13, then record it in `docs/12-adrs.md`.
+- UK residency for WorkOS (19) and Sentry (20) is still open. This work does not send data to either.
+- Bedrock, SMS and backup residency (14, 15, 17) were not needed yet.
+- Go-live blockers (licence, placement date, data sharing agreements, legal review, ISO and DPO) were not decided.
+- Gate 2 still needs the responsible individual to sign off the rule pack. Pack 1.0.0 is the build default, not that sign-off.
+- Reg 44 and Reg 45 visits are not logged yet, so the overdue list does not invent a red for a missing visit. That is T-066.
+- The readiness and actions pages are live lists, not a full visual match of every panel in the design HTML. AI settings on the settings screen are still T-100.
+- The M5 browser journey (play a SCORM package and see the matrix update) was not run in Playwright.
 
-## Tests and typecheck
+## Tests
 
-Passed on this machine (local PostgreSQL 16, synthetic fixtures only):
+Passed for the files touched in this session: API and web typecheck, ESLint on those files, the rule-pack golden tests, the compliance history and runner specs (including isolation for the new tables), the readiness rollup, the actions and settings screen renders, and the access tests.
 
-- `apps/api` typecheck
-- `apps/web` typecheck, including the Playwright tsconfig
-- ESLint on the learning, workforce, matrix, access and card files that changed
-- `training-status.spec.ts`, `matrix.spec.ts`, `attempts.spec.ts`
-- `isolation-harness.spec.ts` (includes `qualification_timescale`)
-- `module-boundaries.spec.ts`
-- `packages/shared` `access.test.ts`
-- `apps/web` `matrix-screen.test.tsx`
-
-Not run: the full monorepo suite, axe in a browser, or a signed-in click-through of `/learning/matrix`. The page needs a session and live staff and course rows. The screen test renders the loaded, empty and error states from props.
+Not run: the full monorepo suite, axe in a browser, or a signed-in click-through. The new pages need a session. The API specs did exercise the nightly run, closing an action, the overdue query and the readiness rollup against PostgreSQL.
 
 ## Where to pick up
 
-**T-060.** Schema for Framework is already seeded (T-022). T-060 adds EvaluationArea, Criterion, CriterionStandard, EvidenceRule, RulePackVersion, RuleRun, RuleResult and Action, with RLS and isolation tests. Read `docs/08` §8–9 first. Decision 12 (Reg 44 visitor sign-in is R2) matters at T-066, not T-060.
+**T-066.** Reg 44 visits: the manager logs the visit and report, and recommendations become actions. Decision 12’s default applies: no independent-visitor sign-in in the MVP. Do not weaken RLS or invent a visitor role.
