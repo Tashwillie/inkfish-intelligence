@@ -8,6 +8,7 @@ from pydantic import BaseModel
 from app.draft import SourceRecord, stub_draft
 from app.gateway import create_gateway
 from app.prompts import PROMPT_VERSION, load_system_prompt
+from app.validators import validate_draft
 
 
 class HealthResponse(BaseModel):
@@ -24,6 +25,7 @@ class DraftRecord(BaseModel):
 
 class DraftRequest(BaseModel):
     records: list[DraftRecord]
+    other_child_tokens: list[str] = []
 
 
 class DraftResponse(BaseModel):
@@ -56,9 +58,14 @@ def create_app() -> FastAPI:
     def drafts(body: DraftRequest) -> DraftResponse:
         # The gateway is constructed so a non-UK provider fails at startup.
         _ = load_system_prompt(PROMPT_VERSION)
-        draft = stub_draft(
-            [SourceRecord(id=record.id, text=record.text) for record in body.records],
+        sources = [SourceRecord(id=record.id, text=record.text) for record in body.records]
+        stubbed = stub_draft(sources, PROMPT_VERSION)
+        draft = validate_draft(
+            stubbed.text,
+            sources,
+            body.other_child_tokens,
             PROMPT_VERSION,
+            stubbed.model_id,
         )
         return DraftResponse(
             text=draft.text,

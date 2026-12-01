@@ -50,7 +50,7 @@ T-066,M6,Phase 2 Core build,"Reg 44 visits: log visits and reports, turn recomme
 T-067,M6,Phase 2 Core build,House dashboard and group overview from live data,G3 House dashboard; G1 Group overview,design/screens/HouseDashboard.html; design/screens/GroupOverview.html,"FR-CMP-2, FR-WF-1",27 §3,Done
 T-070,M7,"Phase 3 AI, portal, MCP","AI service: FastAPI app, model gateway with bedrock (eu-west-2) and stub providers, versioned prompt files",,,"FR-AI-4, NFR-13","11 §4-6, ADR-009",Done
 T-071,M7,"Phase 3 AI, portal, MCP","Retrieval: pgvector embeddings of signed records, scope filters applied before similarity search",,,FR-AI-4,11 §4,Done
-T-072,M7,"Phase 3 AI, portal, MCP","Validators: citation check, hallucinated-entity check, other-children filter, language filter",,,"FR-AI-2, FR-AI-7",11 §5,To do
+T-072,M7,"Phase 3 AI, portal, MCP","Validators: citation check, hallucinated-entity check, other-children filter, language filter",,,"FR-AI-2, FR-AI-7",11 §5,Done
 T-073,M7,"Phase 3 AI, portal, MCP",AIOutput and approval flow with decision log and edit diff; AI drafts inbox,Q6 AI drafts inbox,design/screens/AIDrafts.html,"FR-AI-3, FR-AI-5",08 §10,To do
 T-074,M7,"Phase 3 AI, portal, MCP","Quick Log: dictation, AI tidy and tag suggestions that staff confirm",C6 New log (AI assist); U6 Mobile quick log,design/screens/NewLog.html; design/screens/MobileLog.html,FR-REC-5,11 §3,To do
 T-075,M7,"Phase 3 AI, portal, MCP","Shift summary, daily home summary, weekly manager digest",U2 Handover; G3 House dashboard,design/screens/Handover.html; design/screens/HouseDashboard.html,FR-AI-1,11 §3,To do
