@@ -61,6 +61,7 @@ model Tenant {
   ruleRuns                RuleRun[]
   ruleResults             RuleResult[]
   complianceActions       ComplianceAction[]
+  complianceThresholds    ComplianceThreshold[]
 
   @@map("tenant")
 }
@@ -605,6 +606,25 @@ model ComplianceAction {
   @@index([tenantId, homeId, status, dueAt])
   @@index([tenantId, ownerId, status])
   @@map("compliance_action")
+}
+
+// T-063. FR-CMP-5. RM-editable notification thresholds.
+model ComplianceThreshold {
+  id        String   @id @db.Uuid
+  tenantId  String   @map("tenant_id") @db.Uuid
+  code      String
+  label     String
+  valueInt  Int      @map("value_int")
+  unit      String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?  @map("created_by") @db.Uuid
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id])
+
+  @@unique([tenantId, code])
+  @@index([tenantId])
+  @@map("compliance_threshold")
 }
 
 // T-032 / T-040. DECISION-22. Task table for workforce (FR-WF-1).

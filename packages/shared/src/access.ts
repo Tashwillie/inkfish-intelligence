@@ -75,6 +75,7 @@ export type AppPage =
   | "data_import"
   | "courses"
   | "training_matrix"
+  | "settings"
   | "my_learning";
 
 export type PageCopy = { title: string; summary: string };
@@ -200,7 +201,7 @@ export function canOpenPage(actor: AccessActor, page: AppPage, homeId?: string):
   }
   if (page === "group") return actor.role === "responsible_individual";
   if (page === "portal") return actor.role === "commissioner";
-  if (page === "data_import") {
+  if (page === "data_import" || page === "settings") {
     return (
       actor.role === "tenant_admin" ||
       actor.role === "registered_manager" ||
@@ -274,6 +275,13 @@ export function pageCopy(actor: AccessActor, page: AppPage, homeId?: string): Pa
       title: "Data import",
       summary:
         "Bring records in from spreadsheets. Nothing goes live until you approve the checked batch.",
+    };
+  }
+  if (page === "settings") {
+    return {
+      title: "Settings",
+      summary:
+        "Compliance thresholds and items that are overdue or due within 30 days. AI settings come later.",
     };
   }
   if (page === "courses") {
@@ -532,6 +540,7 @@ function pagePath(page: AppPage): string {
   if (page === "training_matrix") return "/learning/matrix";
   if (page === "my_learning") return "/learning";
   if (page === "data_import") return "/admin/import";
+  if (page === "settings") return "/admin/settings";
   if (page === "group") return "/group";
   if (page === "portal") return "/portal";
   return "/admin/users";

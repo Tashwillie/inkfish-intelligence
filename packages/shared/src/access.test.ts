@@ -246,6 +246,13 @@ describe("role and scope access", () => {
     expect(pageCopy(actor({ role: "tenant_admin", homeIds: [] }), "data_import")?.title).toBe(
       "Data import",
     );
+    expect(canOpenPage(worker, "settings")).toBe(false);
+    expect(canOpenPage(actor({ role: "registered_manager", homeIds: [north] }), "settings")).toBe(
+      true,
+    );
+    expect(pageCopy(actor({ role: "tenant_admin", homeIds: [] }), "settings")?.title).toBe(
+      "Settings",
+    );
     expect(canOpenPage(worker, "courses")).toBe(false);
     expect(canOpenPage(actor({ role: "registered_manager", homeIds: [north] }), "courses")).toBe(
       true,

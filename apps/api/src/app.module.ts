@@ -2,6 +2,7 @@ import { Module } from "@nestjs/common";
 import { APP_INTERCEPTOR } from "@nestjs/core";
 import { AuditInterceptor } from "./modules/audit/public";
 import { CareModule } from "./modules/care/care.module";
+import { ComplianceModule } from "./modules/compliance/compliance.module";
 import { ChildModule } from "./modules/child/child.module";
 import { HealthModule } from "./health/health.module";
 import { IntegrationModule } from "./modules/integration/integration.module";
@@ -15,6 +16,7 @@ import { WorkforceModule } from "./modules/workforce/workforce.module";
     TenancyModule,
     ChildModule,
     CareModule,
+    ComplianceModule,
     WorkforceModule,
     IntegrationModule,
     LearningModule,

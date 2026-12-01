@@ -8,6 +8,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { closeRequestContext, withRequestContext, type RequestContext } from "../tenancy/public";
 import { complianceJobId, listTenantRunners, nightlyRepeat } from "./nightly";
 import { londonDay, runNightlyCompliance } from "./runner";
+import { listOverdue } from "./thresholds";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../../..");
 const apiRoot = path.join(repoRoot, "apps", "api");
@@ -153,6 +154,8 @@ describe("nightly compliance run", () => {
       [ids.child],
     );
     expect(openLogs.rows[0]?.count).toBe("0");
+    const overdue = await withRequestContext(ri, (db) => listOverdue(db, ri, londonDay(new Date())));
+    expect(overdue.some((item) => item.kind === "action" && item.regulationReference.length > 0)).toBe(true);
   });
 });
 

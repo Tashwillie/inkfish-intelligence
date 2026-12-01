@@ -74,6 +74,8 @@ const ids = {
   ruleResultOther: "00000000-0000-4000-8000-000000000e26",
   complianceActionNorth: "00000000-0000-4000-8000-000000000e27",
   complianceActionOther: "00000000-0000-4000-8000-000000000e28",
+  thresholdNorth: "00000000-0000-4000-8000-000000000e41",
+  thresholdOther: "00000000-0000-4000-8000-000000000e42",
   childNorth: "00000000-0000-4000-8000-000000000181",
   childOther: "00000000-0000-4000-8000-000000000182",
   placementNorth: "00000000-0000-4000-8000-000000000183",
@@ -144,6 +146,7 @@ const smuggled = {
   rule_run: "00000000-0000-4000-8000-000000000e32",
   rule_result: "00000000-0000-4000-8000-000000000e33",
   compliance_action: "00000000-0000-4000-8000-000000000e34",
+  compliance_threshold: "00000000-0000-4000-8000-000000000e43",
   framework: "00000000-0000-4000-8000-000000000e11",
   regulation_ref: "00000000-0000-4000-8000-000000000e12",
   quality_standard: "00000000-0000-4000-8000-000000000e13",
@@ -382,6 +385,11 @@ const visible = {
   },
   compliance_action: {
     wide: [ids.complianceActionNorth],
+    north: [],
+    south: [],
+  },
+  compliance_threshold: {
+    wide: [ids.thresholdNorth],
     north: [],
     south: [],
   },
@@ -1005,6 +1013,14 @@ describe("isolation attempts", () => {
       ],
     );
     await owner.query(
+      `INSERT INTO compliance_threshold (
+        id, tenant_id, code, label, value_int, unit, created_by
+      ) VALUES
+        ($1, $3, 'missing_episodes', 'Missing episodes before a notification', 3, 'count', $5),
+        ($2, $4, 'missing_episodes', 'Missing episodes before a notification', 3, 'count', $6)`,
+      [ids.thresholdNorth, ids.thresholdOther, ids.tenantA, ids.tenantB, ids.userRi, ids.userOther],
+    );
+    await owner.query(
       `INSERT INTO framework (id, tenant_id, code, version, title, status, effective_from) VALUES
         ($1, $3, 'TEST-FW', 1, 'North framework', 'active', '2026-04-01'),
         ($2, $4, 'TEST-FW', 1, 'Other framework', 'active', '2026-04-01')`,
@@ -1491,6 +1507,17 @@ describe("isolation attempts", () => {
           'open',
           ${ids.userOther}::uuid
         )`,
+      compliance_threshold: Prisma.sql`INSERT INTO compliance_threshold
+        (id, tenant_id, code, label, value_int, unit, created_by)
+        VALUES (
+          ${smuggled.compliance_threshold}::uuid,
+          ${ids.tenantB}::uuid,
+          'restraint_count',
+          'Restraints before a notification',
+          3,
+          'count',
+          ${ids.userOther}::uuid
+        )`,
     };
     const discovered = await forcedTables(owner);
     expect(missingCoverage(discovered, Object.keys(writes))).toEqual([]);
@@ -1572,6 +1599,10 @@ async function deleteFixtures(owner: Client) {
   await owner.query("DELETE FROM compliance_action WHERE tenant_id = ANY($1::uuid[]) OR id = $2", [
     tenants,
     smuggled.compliance_action,
+  ]);
+  await owner.query("DELETE FROM compliance_threshold WHERE tenant_id = ANY($1::uuid[]) OR id = $2", [
+    tenants,
+    smuggled.compliance_threshold,
   ]);
   await owner.query("DELETE FROM rule_result WHERE tenant_id = ANY($1::uuid[]) OR id = $2", [
     tenants,
